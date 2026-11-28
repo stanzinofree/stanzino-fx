@@ -421,7 +421,7 @@ test('progress fires data-sfx-complete once per completion, at the bar end', () 
   step(50); step(100); step(100); step(20); step(100);
   assert.equal(seen.length, 2, 'fires on reaching max, again only after dropping below');
   assert.deepEqual(seen[0], [98, 40]); // right edge 110 - 12, vertical centre
-  assert.deepEqual([...observed.options.attributeFilter], ['value', 'aria-valuenow', 'hidden', 'open']);
+  assert.deepEqual([...observed.options.attributeFilter], ['value', 'aria-valuenow', 'hidden', 'open', 'data-sfx-ambient']);
 });
 
 test('role=progressbar uses aria-valuenow over aria-valuemax (default 100)', () => {
@@ -476,4 +476,69 @@ test('memphis star scales with the rating value', () => {
     return sfx.stats().particles;
   });
   assert.deepEqual(counts, [3, 23]);
+});
+
+test('ambient: re-runs on the frame loop, silent, stops with null', () => {
+  const { sfx, body, runFrames, audio } = makeEnv();
+  sfx.sound(true);
+  let runs = 0;
+  let seen = null;
+  sfx.register('drift', (fx) => {
+    runs++;
+    seen = fx;
+    fx.tone([{ freq: 440 }]);
+    fx.spawn({ x: fx.random(0, 800), y: 0, vy: 50, ttl: 0.1 });
+  });
+  assert.equal(sfx.ambient('drift', 0.4), 'drift');
+  runFrames(60); // ~1 s: one run every 0.2 s
+  assert.ok(runs >= 4 && runs <= 6, 'runs ' + runs);
+  assert.equal(seen.value, 0.4);
+  assert.equal(audio.oscillators.length, 0, 'ambient is silent');
+  assert.equal(body.children.length, 1);
+  assert.equal(sfx.ambient(null), null);
+  runFrames(30);
+  assert.deepEqual({ ...sfx.stats() }, { particles: 0, canvas: false });
+});
+
+test('ambient: waits for an unknown effect, skips under reduced motion, keeps half the budget', () => {
+  const { sfx, runFrames } = makeEnv();
+  sfx.ambient('later');
+  runFrames(20);
+  let runs = 0;
+  sfx.register('later', (fx) => { runs++; for (let i = 0; i < 300; i++) fx.spawn({ ttl: 100 }); });
+  runFrames(20);
+  assert.ok(runs >= 1);
+  assert.equal(sfx.stats().particles, 300, 'one run may fill, the next waits');
+  const before = runs;
+  runFrames(30);
+  assert.equal(runs, before, 'over half the budget: no new runs');
+  sfx.reduceMotion(true);
+  sfx.register('later', () => { runs++; });
+  sfx.ambient('later');
+  runFrames(30);
+  assert.equal(runs, before);
+});
+
+test('ambient: stopping one that never spawned ends the loop cleanly', () => {
+  const { sfx, runFrames, warnings } = makeEnv();
+  sfx.register('none', () => {});
+  sfx.ambient('none');
+  runFrames(5);
+  sfx.ambient(null);
+  runFrames(5);
+  assert.deepEqual({ ...sfx.stats() }, { particles: 0, canvas: false });
+  assert.deepEqual(warnings, []);
+});
+
+test('ambient: data-sfx-ambient attribute starts and stops it', () => {
+  const { sfx, observed } = makeEnv();
+  assert.ok(observed.options.attributeFilter.includes('data-sfx-ambient'));
+  const host = makeElement('body');
+  host.setAttribute('data-sfx-ambient', 'snow');
+  host.setAttribute('data-sfx-density', '0.25');
+  observed.callback([{ target: host, attributeName: 'data-sfx-ambient', oldValue: null }]);
+  assert.equal(sfx.ambient(), 'snow');
+  host.removeAttribute('data-sfx-ambient');
+  observed.callback([{ target: host, attributeName: 'data-sfx-ambient', oldValue: 'snow' }]);
+  assert.equal(sfx.ambient(), null);
 });

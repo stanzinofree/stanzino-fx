@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 — 2026-11-28
+
+- Ambient effects: `sfx.ambient(name, density)` and `data-sfx-ambient` / `data-sfx-density` run one page-wide effect on the frame loop. Silent, paused with the tab, off under reduced motion, held to half the particle budget.
+
 ## 0.2.0 — 2026-11-28
 
 - Native controls: `data-sfx-input` and `data-sfx-change` (range sliders with thumb origin and fling speed, checkboxes, switches, radios).

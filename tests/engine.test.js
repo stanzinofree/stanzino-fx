@@ -240,3 +240,11 @@ test('reduced motion with sound on: tones play, no particles or element motion',
   assert.equal(el.animations.length, 1, 'only the opacity nod');
   assert.equal(el.animations[0].keyframes[1].opacity, 0.6);
 });
+
+test('pack palette is the fallback, CSS custom properties still win', () => {
+  const { sfx } = makeEnv({ cssColors: { '--sfx-2': '#ABCDEF' } });
+  let colors;
+  sfx.register('gold', (fx) => { colors = fx.colors; }, { colors: ['#111111', '#222222', '#333333'] });
+  sfx.emit(makeElement('button'), 'gold');
+  assert.deepEqual([...colors], ['#111111', '#ABCDEF', '#333333', '#111111', '#222222', '#333333']);
+});

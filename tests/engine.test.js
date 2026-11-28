@@ -227,3 +227,16 @@ test('tone is a silent no-op without Web Audio', () => {
   assert.equal(sfx.emit(makeElement('button'), 'beep'), true);
   assert.equal(played, false);
 });
+
+test('reduced motion with sound on: tones play, no particles or element motion', () => {
+  const { sfx, body, audio, loadMemphis } = makeEnv({ reduced: true });
+  loadMemphis();
+  sfx.sound(true);
+  const el = makeElement('button');
+  assert.equal(sfx.emit(el, 'confetti pop'), true);
+  assert.ok(audio.oscillators.length > 0, 'tones played');
+  assert.equal(sfx.stats().particles, 0);
+  assert.equal(body.children.length, 0);
+  assert.equal(el.animations.length, 1, 'only the opacity nod');
+  assert.equal(el.animations[0].keyframes[1].opacity, 0.6);
+});

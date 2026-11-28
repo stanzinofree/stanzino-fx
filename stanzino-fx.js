@@ -197,14 +197,18 @@
     return true;
   }
 
-  function makeApi(el, origin) {
+  function noMotion() { return null; }
+
+  // reduced: effect still runs (for its sound) but spawn/animate do nothing.
+  function makeApi(el, origin, reduced) {
     return {
       el: el,
       x: origin.x,
       y: origin.y,
+      reduced: reduced,
       colors: readColors(el),
-      spawn: spawn,
-      animate: function (keyframes, options) { return animateElement(el, keyframes, options); },
+      spawn: reduced ? noMotion : spawn,
+      animate: reduced ? noMotion : function (keyframes, options) { return animateElement(el, keyframes, options); },
       random: random,
       pick: pick,
       tone: playTones
@@ -219,15 +223,16 @@
     }).filter(Boolean);
     if (!effects.length) return false;
 
-    if (reducedMotion()) {
+    var reduced = reducedMotion();
+    if (reduced) {
       animateElement(el, [{ opacity: 1 }, { opacity: 0.6 }, { opacity: 1 }], { duration: 200 });
-      return true;
+      if (!soundOn) return true;
     }
 
     var origin = point && typeof point.x === 'number' ? point : centerOf(el);
     effects.forEach(function (effect) {
       try {
-        effect(makeApi(el, origin));
+        effect(makeApi(el, origin, reduced));
       } catch (error) {
         root.console && root.console.error('[sfx] effect failed', error);
       }

@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const ROOT = path.join(__dirname, '..');
 const ENGINE = fs.readFileSync(path.join(ROOT, 'stanzino-fx.js'), 'utf8');
 const MEMPHIS = fs.readFileSync(path.join(ROOT, 'packs/memphis.js'), 'utf8');
-const MEMPHIS_EFFECTS = ['confetti', 'zigzag', 'pop', 'stamp', 'sun-burst'];
+const MEMPHIS_EFFECTS = ['confetti', 'zigzag', 'pop', 'stamp', 'sun-burst', 'undo', 'close', 'delete'];
 
 function makeElement(tag) {
   return {

@@ -48,6 +48,30 @@
     c.stroke();
   }
 
+  // Counter-clockwise arrow: a 3/4 arc with a head at its start.
+  function drawUndoArrow(c, p) {
+    var r = p.size / 2;
+    c.beginPath();
+    c.arc(0, 0, r, Math.PI * 0.25, Math.PI * 1.75);
+    inkStroke(c, p, Math.max(4, p.size / 7));
+    var hx = Math.cos(Math.PI * 0.25) * r;
+    var hy = Math.sin(Math.PI * 0.25) * r;
+    var head = p.size / 4;
+    c.beginPath();
+    c.moveTo(hx - head, hy - head * 0.2);
+    c.lineTo(hx, hy);
+    c.lineTo(hx + head * 0.2, hy - head);
+    inkStroke(c, p, Math.max(4, p.size / 7));
+  }
+
+  function drawCross(c, p) {
+    var h = p.size / 2;
+    c.beginPath();
+    c.moveTo(-h, -h); c.lineTo(h, h);
+    c.moveTo(h, -h); c.lineTo(-h, h);
+    inkStroke(c, p, Math.max(5, p.size / 6));
+  }
+
   sfx.register('confetti', function (fx) {
     fx.tone([{ freq: 523, duration: 0.07, wave: 'triangle' }, { freq: 659, at: 0.06, duration: 0.07, wave: 'triangle' }, { freq: 784, at: 0.12, duration: 0.12, wave: 'triangle' }]);
     fx.animate([
@@ -133,5 +157,72 @@
       };
     });
     fx.spawn({ x: fx.x, y: fx.y, size: 22, grow: 24, shape: 'circle', ttl: 0.6, color: fx.colors[3], outline: INK, outlineWidth: 3 });
+  });
+  // Undo: particles rewind into the element while an arrow turns back.
+  sfx.register('undo', function (fx) {
+    fx.tone([{ freq: 880, to: 330, duration: 0.18, volume: 0.08 }, { freq: 660, at: 0.16, duration: 0.06, volume: 0.06 }]);
+    fx.animate([
+      { transform: 'translateX(0) rotate(0deg)' },
+      { transform: 'translateX(-6px) rotate(-4deg)', offset: 0.4 },
+      { transform: 'translateX(0) rotate(0deg)' }
+    ], { duration: 360, easing: 'ease-out' });
+    var radius = 90;
+    var travel = 0.45;
+    burst(fx, 14, function (angle, i) {
+      return {
+        x: fx.x + Math.cos(angle) * radius, y: fx.y + Math.sin(angle) * radius,
+        vx: -Math.cos(angle) * radius / travel, vy: -Math.sin(angle) * radius / travel,
+        size: 10, shape: i % 2 ? 'circle' : 'rect', rotation: angle, spin: -6,
+        ttl: travel, color: fx.colors[i % fx.colors.length], outline: INK
+      };
+    });
+    fx.spawn({ x: fx.x, y: fx.y, size: 64, spin: -7, ttl: 0.65, color: fx.colors[4], draw: drawUndoArrow });
+  });
+
+  // Close: a big ink-edged X snaps in, four shards fly off its corners.
+  sfx.register('close', function (fx) {
+    fx.tone([{ freq: 520, duration: 0.05 }, { freq: 260, at: 0.06, duration: 0.08 }]);
+    fx.animate([
+      { transform: 'scale(1)' },
+      { transform: 'scale(0.9)', offset: 0.35 },
+      { transform: 'scale(1)' }
+    ], { duration: 260, easing: 'ease-out' });
+    fx.spawn({ x: fx.x, y: fx.y, size: 34, grow: 150, rotation: -0.3, spin: 0.6, ttl: 0.55, color: fx.colors[3], draw: drawCross });
+    for (var i = 0; i < 4; i++) {
+      var angle = Math.PI / 4 + i * Math.PI / 2;
+      fx.spawn({
+        x: fx.x, y: fx.y, vx: Math.cos(angle) * 460, vy: Math.sin(angle) * 460,
+        drag: 4, size: 12, shape: 'tri', rotation: angle + Math.PI / 2,
+        ttl: 0.55, color: fx.colors[(i + 1) % fx.colors.length], outline: INK
+      });
+    }
+  });
+
+  // Delete: the element shakes and squashes, then crumbles downward.
+  sfx.register('delete', function (fx) {
+    fx.tone([{ freq: 200, to: 50, duration: 0.25, wave: 'sawtooth', volume: 0.12 }, { freq: 90, at: 0.05, duration: 0.08, volume: 0.1 }]);
+    fx.animate([
+      { transform: 'translateX(0) scaleY(1)' },
+      { transform: 'translateX(-4px) scaleY(1)', offset: 0.15 },
+      { transform: 'translateX(4px) scaleY(1)', offset: 0.3 },
+      { transform: 'translateX(0) scaleY(0.88)', offset: 0.55 },
+      { transform: 'translateX(0) scaleY(1)' }
+    ], { duration: 420, easing: 'ease-out' });
+    var rect = fx.el.getBoundingClientRect();
+    for (var i = 0; i < 22; i++) {
+      fx.spawn({
+        x: rect.left + fx.random(0, rect.width), y: rect.top + rect.height * fx.random(0.4, 1),
+        vx: fx.random(-120, 120), vy: fx.random(-220, -40), ay: 1300,
+        size: fx.random(8, 14), shape: fx.pick(['rect', 'tri']),
+        rotation: fx.random(0, TAU), spin: fx.random(-10, 10),
+        ttl: fx.random(0.8, 1.2), color: fx.pick(fx.colors), outline: INK
+      });
+    }
+    for (var j = 0; j < 5; j++) {
+      fx.spawn({
+        x: rect.left + rect.width * (j + 0.5) / 5, y: rect.bottom, vy: fx.random(-60, -20), vx: fx.random(-60, 60),
+        drag: 2, size: fx.random(8, 12), grow: 60, shape: 'ring', lineWidth: 3, ttl: 0.6, color: fx.colors[2], outline: INK
+      });
+    }
   });
 })(globalThis);

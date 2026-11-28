@@ -1,6 +1,6 @@
 # stanzino-fx
 
-Playful UI effects (confetti, zigzag, pop, stamp, sun-burst) for clicks and actions. One vanilla file, no build, no dependencies, works under a strict CSP (`script-src 'self'; style-src 'self'`).
+Playful UI effects (confetti, zigzag, pop, stamp, sun-burst, undo, close, delete) for clicks and actions. One vanilla file, no build, no dependencies, works under a strict CSP (`script-src 'self'; style-src 'self'`).
 
 ```html
 <script defer src="stanzino-fx.js"></script>
@@ -26,6 +26,7 @@ sfx.sound(false);       // off
 Theme with `--sfx-1` … `--sfx-6` on the element or any ancestor. Packs can ship their own fallback palette: `sfx.register(name, fn, { colors: [...] })`.
 
 - Canvas overlay is created on first effect and removed when idle; max 400 particles.
+- Effects are decoration only: `delete` or `close` never hide or remove the element, your app does.
 - `prefers-reduced-motion`: no particles or element motion, only a short opacity nod; sounds still play if enabled. Effects can read `fx.reduced`. Force a mode with `sfx.reduceMotion(true|false)`, back to the OS setting with `sfx.reduceMotion(null)`.
 - Delegated clicks skip `disabled` and `aria-disabled="true"`; keyboard activation bursts from the element center.
 

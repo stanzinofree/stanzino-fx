@@ -399,4 +399,19 @@
       });
     }
   });
+
+  // Comic shout: the element's data-sfx-text (default WOW!) in the engine's pixel
+  // font, tilted, over a ring of rays. Needs engine 0.4.0 for fx.text.
+  sfx.register('shout', function (fx) {
+    var text = (fx.el.getAttribute && fx.el.getAttribute('data-sfx-text')) || 'WOW!';
+    fx.tone([{ freq: 523, duration: 0.06 }, { freq: 784, at: 0.06, duration: 0.12 }]);
+    fx.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12) rotate(-3deg)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
+    var y = fx.y - 36;
+    for (var i = 0; i < 10; i++) {
+      fx.spawn({ x: fx.x, y: y, rotation: (i / 10) * Math.PI * 2, spin: 0.4, size: 9, grow: 20, ttl: 0.5, color: fx.colors[i % 2 ? 0 : 3], draw: drawRay });
+    }
+    if (fx.text) {
+      fx.text(fx.x, y, text.slice(0, 14), { size: 4, color: fx.colors[3], outline: INK, outlineWidth: 3, rotation: -0.12, vy: -40, drag: 2, ttl: 1 });
+    }
+  });
 })(globalThis);

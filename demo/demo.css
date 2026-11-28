@@ -1,6 +1,7 @@
 @font-face { font-family: 'Bungee'; src: url("fonts/bungee.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Space Grotesk'; src: url("fonts/space-grotesk.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: 'JetBrains Mono'; src: url("fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "Stanzino Pixel"; src: url("../fonts/stanzino-pixel.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 
 /* Tokens: the "cv" register of stanzinofree.net (Stanzinofree/DESIGN.md). */
 :root {
@@ -23,6 +24,7 @@
 
   --display: 'Bungee', 'Space Grotesk', system-ui, sans-serif;
   --body: 'Space Grotesk', system-ui, sans-serif;
+  --pixel: 'Stanzino Pixel', var(--mono);
   --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
 
   --shadow: 6px 6px 0 var(--ink);
@@ -229,3 +231,6 @@ a:focus-visible, .text-link:focus-visible, button:focus-visible, input:focus-vis
   .button, .chip, .fx, .switch { transition: none; }
   .button:hover, .chip:hover, .fx:hover, .button:active, .chip:active, .fx:active { transform: none; }
 }
+
+/* Pixel font showcase: the same 5x7 glyphs fx.text draws on the canvas. */
+.pixel-sample { margin: 0 0 24px; font: 400 clamp(22px, 5vw, 44px)/1.4 var(--pixel); color: var(--ink); overflow-wrap: break-word; min-width: 0; }

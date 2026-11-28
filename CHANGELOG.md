@@ -3,6 +3,8 @@
 ## 0.4.0 — 2026-11-28
 
 - Built-in 5×7 pixel font: `fx.text(x, y, text, options)` spawns a label drawn cell by cell on the canvas, identical on every OS, no font file, CSP-safe. 60 glyphs (A–Z, 0–9, punctuation), lowercase maps to uppercase. `sfx.glyphs` lists them.
+- Stanzino Pixel font file (`fonts/stanzino-pixel.woff2`, `.ttf`, MIT), generated from the engine's glyph table by `scripts/build-font.py`.
+- Memphis `shout`: the element's `data-sfx-text` (default WOW!) in the pixel font over a ring of rays.
 
 ## 0.3.0 — 2026-11-28
 

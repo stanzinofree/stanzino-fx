@@ -1,6 +1,6 @@
 # stanzino-fx
 
-Playful UI effects (confetti, zigzag, pop, stamp, sun-burst, undo, close, delete, slide, fling, check, toggle, pick, finish, star, arrive) for clicks and actions. One vanilla file, no build, no dependencies, works under a strict CSP (`script-src 'self'; style-src 'self'`).
+Playful UI effects (confetti, zigzag, pop, stamp, sun-burst, undo, close, delete, slide, fling, check, toggle, pick, finish, star, arrive, shout) for clicks and actions. One vanilla file, no build, no dependencies, works under a strict CSP (`script-src 'self'; style-src 'self'`).
 
 ```html
 <script defer src="stanzino-fx.js"></script>
@@ -20,6 +20,12 @@ Labels use a built-in 5×7 pixel font drawn on the canvas, so they look the same
 ```js
 fx.text(fx.x, fx.y - 30, 'LEVEL UP!', { size: 3, color: fx.colors[2], vy: -80, drag: 1.2 });
 // size = pixel cell in px; outline defaults to ink, pass outline: null to drop it
+```
+
+The same glyphs ship as a font file, **Stanzino Pixel** (`fonts/stanzino-pixel.woff2` and `.ttf`, MIT), built from the engine's table by `scripts/build-font.py` (fontTools in a venv, see `--help`):
+
+```css
+@font-face { font-family: "Stanzino Pixel"; src: url("fonts/stanzino-pixel.woff2") format("woff2"); }
 ```
 
 Optional 8-bit sounds, synthesized with Web Audio (no audio files), **off by default**:

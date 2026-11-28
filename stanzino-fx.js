@@ -134,11 +134,14 @@
     if (particles.length >= MAX_PARTICLES) return false;
     particles.push(withDefaults(p));
     ensureCanvas();
-    if (!frameId) {
-      lastTime = 0;
-      frameId = root.requestAnimationFrame(tick);
-    }
+    startLoop();
     return true;
+  }
+
+  function startLoop() {
+    if (frameId) return;
+    lastTime = 0;
+    frameId = root.requestAnimationFrame(tick);
   }
 
   function update(dt) {
@@ -186,8 +189,9 @@
     var dt = lastTime ? Math.min((time - lastTime) / 1000, MAX_STEP) : 1 / 60;
     lastTime = time;
     update(dt);
-    if (particles.length) {
-      draw();
+    runAmbient(dt);
+    if (particles.length || ambient) {
+      if (canvas) draw();
       frameId = root.requestAnimationFrame(tick);
     } else {
       frameId = 0;
@@ -288,6 +292,47 @@
       }
     });
     return true;
+  }
+
+  // Ambient: one page-wide effect re-run by the frame loop (snowfall, rain).
+  // Silent, paused with the tab (requestAnimationFrame), off under reduced motion,
+  // and held to half the particle budget so clicks still have room.
+  var AMBIENT_STEP = 0.2; // seconds between runs
+  var ambient = null;
+
+  function runAmbient(dt) {
+    if (!ambient || reducedMotion()) return;
+    ambient.wait -= dt;
+    if (ambient.wait > 0) return;
+    ambient.wait = AMBIENT_STEP;
+    var entry = registry[ambient.name]; // unknown until its pack loads: skip quietly
+    if (!entry || particles.length >= MAX_PARTICLES / 2) return;
+    var el = root.document.documentElement;
+    var api = makeApi(el, { x: root.innerWidth / 2, y: 0 }, false, entry, { value: ambient.density });
+    api.tone = noMotion;
+    api.animate = noMotion;
+    try {
+      entry.fn(api);
+    } catch (error) {
+      root.console && root.console.error('[sfx] ambient failed', error);
+    }
+  }
+
+  // sfx.ambient('snowfall', 0.5) starts (density 0..1, fx.value), sfx.ambient(null) stops.
+  function setAmbient(name, density) {
+    if (arguments.length) {
+      var amount = typeof density === 'number' && !isNaN(density) ? Math.min(1, Math.max(0, density)) : 1;
+      ambient = name ? { name: String(name), density: amount, wait: 0 } : null;
+      if (ambient) startLoop();
+    }
+    return ambient ? ambient.name : null;
+  }
+
+  // <body data-sfx-ambient="snowfall" data-sfx-density="0.5">
+  function ambientFrom(el) {
+    var name = el && el.getAttribute('data-sfx-ambient');
+    if (!name) return setAmbient(null);
+    setAmbient(name, parseFloat(el.getAttribute('data-sfx-density')));
   }
 
   // options.colors: pack palette used when --sfx-N is not set.
@@ -423,7 +468,9 @@
     records.forEach(function (record) {
       var el = record.target;
       var name = record.attributeName;
-      if (name === 'value' || name === 'aria-valuenow') {
+      if (name === 'data-sfx-ambient') {
+        ambientFrom(el);
+      } else if (name === 'value' || name === 'aria-valuenow') {
         if (el.hasAttribute('data-sfx-complete') && completed) onProgress(el);
       } else if (el.hasAttribute('data-sfx-show') && becameVisible(record)) {
         emit(el, el.getAttribute('data-sfx-show'), null, { value: true });
@@ -446,17 +493,23 @@
     if (typeof root.MutationObserver === 'function' && root.document.documentElement) {
       new root.MutationObserver(onMutations).observe(root.document.documentElement, {
         subtree: true, attributes: true, attributeOldValue: true,
-        attributeFilter: ['value', 'aria-valuenow', 'hidden', 'open']
+        attributeFilter: ['value', 'aria-valuenow', 'hidden', 'open', 'data-sfx-ambient']
       });
+    }
+    if (typeof root.document.querySelector === 'function') {
+      var readAmbient = function () { ambientFrom(root.document.querySelector('[data-sfx-ambient]')); };
+      if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', readAmbient);
+      else readAmbient();
     }
   }
 
   root.sfx = {
-    version: '0.2.0',
+    version: '0.3.0',
     emit: emit,
     register: register,
     sound: setSound,
     reduceMotion: setReducedMotion,
+    ambient: setAmbient,
     has: function (name) { return !!registry[name]; },
     stats: function () { return { particles: particles.length, canvas: !!canvas }; }
   };

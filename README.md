@@ -38,6 +38,17 @@ Native controls keep their own markup and accessibility; attach effects per even
 - `data-sfx-show` fires when an element appears: `hidden` removed, `open` set (dialog, details) or a popover opened. Works for toasts, tooltips and dialogs your code already toggles.
 - Styled range thumbs: declare their size with `--sfx-thumb-size` so the effect lines up (default 16px; horizontal, left-to-right ranges).
 
+Ambient effects run page-wide on their own (snowfall, falling petals) until stopped. One at a time, silent, paused with the tab, off under reduced motion, capped at half the particle budget:
+
+```html
+<body data-sfx-ambient="snowfall" data-sfx-density="0.5">
+```
+
+```js
+sfx.ambient('snowfall', 0.5);   // start; density 0..1 arrives as fx.value
+sfx.ambient(null);              // stop
+```
+
 Theme with `--sfx-1` … `--sfx-6` on the element or any ancestor. Packs can ship their own fallback palette: `sfx.register(name, fn, { colors: [...] })`.
 
 - Canvas overlay is created on first effect and removed when idle; max 400 particles.

@@ -285,3 +285,16 @@ test('flip squashes the vertical axis over time', () => {
   const scales = context.calls.filter((call) => call[0] === 'scale').map((call) => call[2]);
   assert.ok(Math.min(...scales) < 0.9, 'vertical scale shrinks as it turns');
 });
+
+test('reduceMotion overrides the OS setting until reset to null', () => {
+  const { sfx } = makeEnv({ reduced: false });
+  let runs = 0;
+  sfx.register('probe', (fx) => { if (!fx.reduced) runs++; });
+  assert.equal(sfx.reduceMotion(), false);
+  assert.equal(sfx.reduceMotion(true), true);
+  sfx.emit(makeElement('button'), 'probe');
+  assert.equal(runs, 0, 'forced reduced: effect skipped (sound off)');
+  assert.equal(sfx.reduceMotion(null), false);
+  sfx.emit(makeElement('button'), 'probe');
+  assert.equal(runs, 1);
+});

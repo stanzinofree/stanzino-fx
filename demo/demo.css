@@ -1,5 +1,11 @@
+@font-face { font-family: 'Bungee'; src: url("fonts/bungee.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Space Grotesk'; src: url("fonts/space-grotesk.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url("fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+
+/* Tokens: the "cv" register of stanzinofree.net (Stanzinofree/DESIGN.md). */
 :root {
   --paper: #FFF9EE;
+  --card: #FFFDF8;
   --ink: #1B1033;
   --muted: #4A3F63;
   --pink: #FF2E93;
@@ -9,69 +15,122 @@
   --purple: #7B2CFF;
   --orange: #FF7A1A;
   --focus: #FFC94D;
+  --on-dark: #FFF9EE;
+  --disabled: #EDE7DC;
+  --disabled-ink: #655D78;
+
+  --display: 'Bungee', 'Space Grotesk', system-ui, sans-serif;
+  --body: 'Space Grotesk', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+
+  --shadow: 6px 6px 0 var(--ink);
+  --radius-pill: 999px;
+  --radius-md: 10px;
+  --measure: 920px;
 }
 
 * { box-sizing: border-box; }
+html, body { overflow-x: clip; }
 
 body {
   margin: 0;
-  background: var(--paper);
+  color: var(--ink);
+  font: 400 18px/1.55 var(--body);
+  background-color: var(--paper);
   /* Memphis confetti tile, same as the stanzinofree.net "normale" view. */
   background-image: url("bg.svg");
-  color: var(--ink);
-  font: 16px/1.5 ui-rounded, "Avenir Next", system-ui, sans-serif;
 }
 
-main { max-width: 880px; margin: 0 auto; padding: 48px 16px 80px; }
+main, footer { max-width: var(--measure); margin: 0 auto; padding: 0 16px; }
+main { padding-top: 64px; padding-bottom: 64px; }
 
-h1 { font-size: clamp(2.6rem, 9vw, 5rem); line-height: 1; margin: 8px 0 16px; letter-spacing: -0.03em; }
-h1 span { color: var(--pink); }
-h2 { font-size: 1.3rem; margin: 48px 0 16px; }
-
-.tag {
-  display: inline-block; margin: 0; padding: 2px 10px;
-  background: var(--yellow); border: 2px solid var(--ink); font-weight: 700; font-size: 0.85rem;
+/* Hero */
+h1 {
+  margin: 0 0 12px; min-width: 0; overflow-wrap: break-word;
+  font: 400 clamp(52px, 11vw, 112px)/0.92 var(--display); letter-spacing: -0.01em;
 }
-.lede { max-width: 60ch; font-size: 1.1rem; color: var(--muted); }
-.note { color: var(--muted); max-width: 64ch; }
+h1 span { display: block; text-shadow: 4px 4px 0 var(--pink), 8px 8px 0 var(--cyan); }
+h1 span + span { text-shadow: 4px 4px 0 var(--lime), 8px 8px 0 var(--purple); }
+.lead { max-width: 40ch; margin: 24px 0; font-size: clamp(20px, 2.2vw, 24px); font-weight: 500; text-wrap: balance; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 0; }
+.text-link { font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-color: var(--pink); }
+.text-link:hover { text-decoration-color: var(--purple); }
 
-code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9em; }
-pre {
-  overflow-x: auto; margin: 0; padding: 16px;
-  background: var(--ink); color: var(--paper);
-  border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--purple);
+/* Sections */
+section { margin-top: 72px; }
+h2 { margin: 0 0 24px; font: 400 clamp(28px, 4.4vw, 42px)/1 var(--display); text-wrap: balance; }
+mark { color: var(--ink); background: linear-gradient(180deg, transparent 55%, var(--lime) 55% 92%, transparent 92%); padding: 0 4px; }
+section:nth-of-type(2) mark { background-image: linear-gradient(180deg, transparent 55%, var(--cyan) 55% 92%, transparent 92%); }
+section:nth-of-type(3) mark { background-image: linear-gradient(180deg, transparent 55%, var(--pink) 55% 92%, transparent 92%); }
+.note { max-width: 60ch; margin: 16px 0 0; color: var(--muted); font-size: 16px; }
+
+/* Links and buttons: pills like the site's contact links */
+.button, .chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px;
+  font: 700 16px var(--body); color: var(--ink); text-decoration: none;
+  background: var(--card); border: 3px solid var(--ink); border-radius: var(--radius-pill);
+  box-shadow: 4px 4px 0 var(--ink); cursor: pointer;
+  transition: transform 120ms, box-shadow 120ms;
+}
+.button.primary { background: var(--lime); }
+.button:hover, .chip:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--pink); }
+.button:active, .chip:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+
+.controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+.chip { min-height: 44px; padding: 0 16px; font-size: 15px; }
+.chip[aria-pressed="true"] { background: var(--cyan); }
+.chip[aria-pressed="true"]::before { content: "✓"; font-weight: 800; }
+.select select {
+  font: 700 15px var(--body); color: var(--ink); background: transparent;
+  border: 0; border-left: 2px solid var(--ink); padding: 4px 8px; cursor: pointer;
 }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
-
-button {
-  padding: 18px 16px; font: inherit; font-weight: 800; font-size: 1.05rem;
-  color: var(--ink); background: #fff;
-  border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
-  cursor: pointer; transition: transform 80ms, box-shadow 80ms;
+/* Effect cards */
+.effects {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 20px; padding: 0; margin: 0; list-style: none;
 }
-button:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
-button:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
-button:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
-button:disabled, button[aria-disabled="true"] {
-  cursor: not-allowed; opacity: 0.5; transform: none; box-shadow: 5px 5px 0 var(--ink);
-}
+.effects li { display: grid; gap: 8px; }
+.effects code { font: 500 13px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
 
-.toggle { padding: 10px 14px; font-size: 0.95rem; }
-.toggle[aria-pressed="true"] { background: var(--lime); }
+.fx {
+  min-height: 72px; padding: 16px; font: 400 18px var(--display); color: var(--ink);
+  background: var(--card); border: 3px solid var(--ink); border-radius: var(--radius-md);
+  box-shadow: var(--shadow); cursor: pointer;
+  transition: transform 120ms, box-shadow 120ms;
+}
+.fx:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--pink); }
+.fx:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 var(--ink); }
+.fx:disabled, .fx[aria-disabled="true"] {
+  cursor: not-allowed; color: var(--disabled-ink); background: var(--disabled);
+  border-color: var(--disabled-ink); box-shadow: 6px 6px 0 var(--disabled-ink); transform: none;
+}
 
 .pink { background: var(--pink); }
 .lime { background: var(--lime); }
 .cyan { background: var(--cyan); }
 .yellow { background: var(--yellow); }
 .orange { background: var(--orange); }
-.purple { background: var(--purple); color: #fff; }
-.mono {
-  background: var(--ink); color: var(--paper);
-  --sfx-1: #1B1033; --sfx-2: #FFF9EE; --sfx-3: #1B1033; --sfx-4: #FFF9EE; --sfx-5: #4A3F63; --sfx-6: #FFF9EE;
+.purple { background: var(--purple); color: var(--on-dark); }
+
+/* Palettes feed the effects through --sfx-1..6 */
+.palette-ink { --sfx-1: var(--ink); --sfx-2: var(--card); --sfx-3: var(--muted); --sfx-4: var(--ink); --sfx-5: var(--muted); --sfx-6: var(--card); }
+.palette-sunset { --sfx-1: var(--yellow); --sfx-2: var(--orange); --sfx-3: var(--pink); --sfx-4: var(--yellow); --sfx-5: var(--purple); --sfx-6: var(--orange); }
+
+pre {
+  overflow-x: auto; margin: 0; padding: 20px;
+  font: 500 14px/1.6 var(--mono); color: var(--on-dark); background: var(--ink);
+  border: 3px solid var(--ink); border-radius: var(--radius-md); box-shadow: 8px 8px 0 var(--purple);
+}
+p code { font: 500 0.9em var(--mono); }
+
+footer { padding-bottom: 48px; color: var(--muted); font-size: 15px; }
+
+a:focus-visible, .text-link:focus-visible, button:focus-visible, select:focus-visible {
+  outline: 4px solid var(--focus); outline-offset: 3px; transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button { transition: none; }
-  button:hover, button:active { transform: none; }
+  .button, .chip, .fx { transition: none; }
+  .button:hover, .chip:hover, .fx:hover, .button:active, .chip:active, .fx:active { transform: none; }
 }

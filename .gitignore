@@ -1,0 +1,9 @@
+.DS_Store
+*.ovpn
+.env
+.secrets
+dist/
+.playwright-mcp/
+.serena/
+BRIEF.md
+CLAUDE.md

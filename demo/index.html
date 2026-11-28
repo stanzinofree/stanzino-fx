@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
+  <meta name="description" content="stanzino-fx: effetti giocosi per click e azioni UI in un solo file JavaScript, senza dipendenze e compatibile con una CSP stretta.">
   <title>stanzino-fx</title>
+  <link rel="preload" href="fonts/bungee.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="demo.css">
   <script defer src="../stanzino-fx.js"></script>
   <script defer src="../packs/memphis.js"></script>
@@ -12,47 +14,67 @@
 </head>
 <body>
   <main>
-    <header>
-      <p class="tag">v0.1 · MIT · zero dipendenze</p>
-      <h1>stanzino<span>-fx</span></h1>
-      <p class="lede">Effetti giocosi per click e azioni UI. Un file, nessuna build, CSP stretta: questa pagina gira con <code>script-src 'self'; style-src 'self'</code>.</p>
+    <header class="hero">
+      <h1><span>stanzino</span><span>-fx</span></h1>
+      <p class="lead">Effetti giocosi per click e azioni, in un solo file senza dipendenze.</p>
+      <p class="actions">
+        <a class="button primary" href="https://github.com/stanzinofree/stanzino-fx">Codice su GitHub</a>
+        <a class="text-link" href="#effetti">Prova gli effetti</a>
+      </p>
     </header>
 
-    <section aria-labelledby="memphis-title">
-      <h2 id="memphis-title">Pack Memphis</h2>
-      <p><button type="button" class="toggle" id="sound-toggle" aria-pressed="false">Suoni 8-bit: spenti</button></p>
-      <div class="grid">
-        <button type="button" class="pink" data-sfx="confetti">confetti</button>
-        <button type="button" class="lime" data-sfx="zigzag">zigzag</button>
-        <button type="button" class="cyan" data-sfx="pop">pop</button>
-        <button type="button" class="yellow" data-sfx="stamp">stamp</button>
-        <button type="button" class="orange" data-sfx="sun-burst">sun-burst</button>
-        <button type="button" class="purple" data-sfx="confetti pop">confetti + pop</button>
+    <section id="effetti" aria-labelledby="effects-title">
+      <h2 id="effects-title"><mark>Pack Memphis</mark></h2>
+
+      <div class="controls" role="group" aria-label="Opzioni della demo">
+        <button type="button" class="chip" id="sound-toggle" aria-pressed="false">Suoni 8-bit</button>
+        <button type="button" class="chip" id="motion-toggle" aria-pressed="false">Simula reduced motion</button>
       </div>
+
+      <div class="controls" role="group" aria-label="Palette degli effetti">
+        <button type="button" class="chip swatch palette-memphis" data-palette="memphis" data-sfx="confetti" aria-pressed="true"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Memphis</button>
+        <button type="button" class="chip swatch palette-ink" data-palette="ink" data-sfx="confetti" aria-pressed="false"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Inchiostro</button>
+        <button type="button" class="chip swatch palette-pastel" data-palette="pastel" data-sfx="confetti" aria-pressed="false"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Pastello</button>
+        <button type="button" class="chip swatch palette-ocean" data-palette="ocean" data-sfx="confetti" aria-pressed="false"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Oceano</button>
+      </div>
+
+      <ul class="effects palette-memphis" id="effects">
+        <li><button type="button" class="fx pink" data-sfx="confetti">confetti</button><code>data-sfx="confetti"</code></li>
+        <li><button type="button" class="fx lime" data-sfx="zigzag">zigzag</button><code>data-sfx="zigzag"</code></li>
+        <li><button type="button" class="fx cyan" data-sfx="pop">pop</button><code>data-sfx="pop"</code></li>
+        <li><button type="button" class="fx yellow" data-sfx="stamp">stamp</button><code>data-sfx="stamp"</code></li>
+        <li><button type="button" class="fx orange" data-sfx="sun-burst">sun-burst</button><code>data-sfx="sun-burst"</code></li>
+        <li><button type="button" class="fx cyan" data-sfx="undo">undo</button><code>data-sfx="undo"</code></li>
+        <li><button type="button" class="fx pink" data-sfx="close">close</button><code>data-sfx="close"</code></li>
+        <li><button type="button" class="fx orange" data-sfx="delete">delete</button><code>data-sfx="delete"</code></li>
+        <li><button type="button" class="fx purple" data-sfx="confetti pop">confetti + pop</button><code>data-sfx="confetti pop"</code></li>
+      </ul>
     </section>
 
     <section aria-labelledby="states-title">
-      <h2 id="states-title">Stati</h2>
-      <div class="grid">
-        <button type="button" disabled data-sfx="confetti">disabled</button>
-        <button type="button" aria-disabled="true" data-sfx="confetti">aria-disabled</button>
-        <button type="button" class="mono" data-sfx="confetti">palette custom</button>
-      </div>
-      <p class="note">I disabilitati non sparano. Con <code>prefers-reduced-motion</code> resta solo un cenno di opacità (e il suono, se acceso). Anche Invio/Spazio funzionano: l'effetto parte dal centro.</p>
+      <h2 id="states-title"><mark>Stati</mark></h2>
+      <ul class="effects">
+        <li><button type="button" class="fx" disabled data-sfx="confetti">disabled</button><code>disabled</code></li>
+        <li><button type="button" class="fx" aria-disabled="true" data-sfx="confetti">aria-disabled</button><code>aria-disabled="true"</code></li>
+      </ul>
+      <p class="note">I bottoni disabilitati non sparano. Da tastiera l’effetto parte dal centro.</p>
     </section>
 
     <section aria-labelledby="usage-title">
-      <h2 id="usage-title">Uso</h2>
+      <h2 id="usage-title"><mark>Uso</mark></h2>
 <pre><code>&lt;script defer src="stanzino-fx.js"&gt;&lt;/script&gt;
 &lt;script defer src="packs/memphis.js"&gt;&lt;/script&gt;
 &lt;button data-sfx="confetti"&gt;Salva&lt;/button&gt;
 
 sfx.emit(element, 'confetti');
-sfx.sound(true, 0.5);   // suoni sintetizzati, spenti di default; volume 0..1
-sfx.register('mio-effetto', function (fx) { fx.spawn({ x: fx.x, y: fx.y }); });
-
+sfx.sound(true, 0.5);
 .mio-tema { --sfx-1: #1B1033; --sfx-2: #FF2E93; }</code></pre>
+      <p class="note">Questa pagina gira con <code>script-src 'self'; style-src 'self'</code>.</p>
     </section>
   </main>
+
+  <footer>
+    <p>stanzino-fx, MIT. Font Bungee, Space Grotesk e JetBrains Mono, licenza OFL.</p>
+  </footer>
 </body>
 </html>

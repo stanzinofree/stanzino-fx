@@ -59,8 +59,17 @@
     return life <= FADE_START ? 1 : Math.max(0, 1 - (life - FADE_START) / (1 - FADE_START));
   }
 
+  var motionOverride = null; // null follows the OS setting
+
   function reducedMotion() {
+    if (motionOverride !== null) return motionOverride;
     return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  // sfx.reduceMotion(true|false) forces a mode, null returns to the OS setting.
+  function setReducedMotion(value) {
+    if (arguments.length) motionOverride = value === null ? null : !!value;
+    return reducedMotion();
   }
 
   function readColors(el, fallback) {
@@ -304,6 +313,7 @@
     emit: emit,
     register: register,
     sound: setSound,
+    reduceMotion: setReducedMotion,
     has: function (name) { return !!registry[name]; },
     stats: function () { return { particles: particles.length, canvas: !!canvas }; }
   };

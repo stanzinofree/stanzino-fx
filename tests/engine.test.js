@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const ROOT = path.join(__dirname, '..');
 const ENGINE = fs.readFileSync(path.join(ROOT, 'stanzino-fx.js'), 'utf8');
 const MEMPHIS = fs.readFileSync(path.join(ROOT, 'packs/memphis.js'), 'utf8');
-const MEMPHIS_EFFECTS = ['confetti', 'zigzag', 'pop', 'stamp', 'sun-burst'];
+const MEMPHIS_EFFECTS = ['confetti', 'zigzag', 'pop', 'stamp', 'sun-burst', 'undo', 'close', 'delete'];
 
 function makeElement(tag) {
   return {
@@ -284,4 +284,17 @@ test('flip squashes the vertical axis over time', () => {
   runFrames(30, 16);
   const scales = context.calls.filter((call) => call[0] === 'scale').map((call) => call[2]);
   assert.ok(Math.min(...scales) < 0.9, 'vertical scale shrinks as it turns');
+});
+
+test('reduceMotion overrides the OS setting until reset to null', () => {
+  const { sfx } = makeEnv({ reduced: false });
+  let runs = 0;
+  sfx.register('probe', (fx) => { if (!fx.reduced) runs++; });
+  assert.equal(sfx.reduceMotion(), false);
+  assert.equal(sfx.reduceMotion(true), true);
+  sfx.emit(makeElement('button'), 'probe');
+  assert.equal(runs, 0, 'forced reduced: effect skipped (sound off)');
+  assert.equal(sfx.reduceMotion(null), false);
+  sfx.emit(makeElement('button'), 'probe');
+  assert.equal(runs, 1);
 });

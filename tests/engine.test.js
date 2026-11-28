@@ -542,3 +542,41 @@ test('ambient: data-sfx-ambient attribute starts and stops it', () => {
   observed.callback([{ target: host, attributeName: 'data-sfx-ambient', oldValue: 'snow' }]);
   assert.equal(sfx.ambient(), null);
 });
+
+test('fx.text spawns pixel-font labels: same glyphs everywhere, outline then fill', () => {
+  const { sfx, body, runFrames } = makeEnv();
+  let api = null;
+  sfx.register('label', (fx) => { api = fx; fx.text(100, 50, 'Hi!', { size: 2, color: '#fff' }); });
+  sfx.emit(makeElement('button'), 'label');
+  assert.equal(sfx.stats().particles, 1);
+  assert.ok(sfx.glyphs.includes('A') && sfx.glyphs.includes('?'));
+  runFrames(1);
+  const calls = body.children[0].context2d.calls;
+  // H = 17 lit cells, I = 11, ! = 6: 34 cells, traced twice (outline, fill), one fill each.
+  const rects = calls.filter((c) => c[0] === 'rect');
+  assert.equal(rects.length, 68);
+  assert.ok(rects.slice(34).every((c) => c[3] === 2 && c[4] === 2), 'fill cells are size x size');
+  assert.equal(calls.filter((c) => c[0] === 'fill').length, 2);
+  assert.equal(typeof api.text, 'function');
+});
+
+test('fx.text maps lowercase and unknown characters, and is a no-op under reduced motion', () => {
+  const draw = (text) => {
+    const { sfx, body, runFrames } = makeEnv();
+    sfx.register('label', (fx) => fx.text(0, 0, text, { outline: null }));
+    sfx.emit(makeElement('button'), 'label');
+    runFrames(1);
+    return body.children[0].context2d.calls.filter((c) => c[0] === 'rect').length;
+  };
+  assert.equal(draw('abc'), draw('ABC'));
+  assert.equal(draw('é'), draw('?'));
+  assert.equal(draw(' '), 0);
+  const { sfx } = makeEnv();
+  sfx.reduceMotion(true);
+  sfx.sound(true);
+  let returned;
+  sfx.register('label', (fx) => { returned = fx.text(0, 0, 'X'); });
+  sfx.emit(makeElement('button'), 'label');
+  assert.equal(returned, null);
+  assert.equal(sfx.stats().particles, 0);
+});

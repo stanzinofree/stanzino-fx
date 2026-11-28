@@ -250,10 +250,69 @@
 
   function noMotion() { return null; }
 
+  // Pixel font: 5x7 cells, so labels look the same on every OS and need no font file.
+  // Each glyph is 7 rows, one base-32 digit per row (bit 4 = leftmost cell).
+  var GLYPH_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?+-.,:/[]()<>_#=*%\'$&@^';
+  var GLYPH_ROWS = 'ehhvhhhuhhuhhuehgggheuhhhhhuvgguggvvggugggehgnhhfhhhvhhhe44444e72222ichikokihggggggvhrllhhhhhpljhhehhhhheuhhugggehhhliduhhukihfgge11uv444444hhhhhhehhhhha4hhhlllahha4ahhhha4444v1248gvehjlphe4c4444eeh1248vv2421he26aiv22vgu11he68guhhev124888ehhehheehhf12c4444404eh12404044v440000v00000000cc0000c480cc0cc011248gge88888ee22222e24888428422248248g8428421248000000vaavavaa00v0v000level0op248j344800004fke5u4cik8lidehnlngf4ah0000';
+  var GLYPH_WIDTH = 5;
+  var GLYPH_HEIGHT = 7;
+  var glyphCache = Object.create(null);
+
+  // Lit cells of one character as [column, row] pairs; lowercase maps to uppercase,
+  // unknown characters render as '?', space as nothing.
+  function glyphCells(char) {
+    var upper = char.toUpperCase();
+    if (glyphCache[upper]) return glyphCache[upper];
+    var index = GLYPH_CHARS.indexOf(upper);
+    if (upper === ' ') index = -2;
+    else if (index < 0) index = GLYPH_CHARS.indexOf('?');
+    var cells = [];
+    for (var row = 0; index >= 0 && row < GLYPH_HEIGHT; row++) {
+      var bits = parseInt(GLYPH_ROWS.charAt(index * GLYPH_HEIGHT + row), 32);
+      for (var col = 0; col < GLYPH_WIDTH; col++) {
+        if (bits & (1 << (GLYPH_WIDTH - 1 - col))) cells.push([col, row]);
+      }
+    }
+    glyphCache[upper] = cells;
+    return cells;
+  }
+
+  // Particle draw: p.text in cells of p.size px, centred, outline pass then fill pass.
+  function drawPixelText(c, p) {
+    var cell = p.size;
+    var text = String(p.text);
+    var left = -((text.length * (GLYPH_WIDTH + 1) - 1) * cell) / 2;
+    var top = -(GLYPH_HEIGHT * cell) / 2;
+    var passes = p.outline ? [[p.outline, p.outlineWidth || Math.max(1, cell * 0.6)], [p.color, 0]] : [[p.color, 0]];
+    passes.forEach(function (pass) {
+      var grow = pass[1];
+      // One path per pass: overlapping cells fill as a single shape, no antialias seams.
+      c.beginPath();
+      for (var i = 0; i < text.length; i++) {
+        var x0 = left + i * (GLYPH_WIDTH + 1) * cell;
+        glyphCells(text.charAt(i)).forEach(function (at) {
+          c.rect(x0 + at[0] * cell - grow, top + at[1] * cell - grow, cell + grow * 2, cell + grow * 2);
+        });
+      }
+      c.fillStyle = pass[0];
+      c.fill('nonzero');
+    });
+  }
+
+  // fx.text(x, y, 'LEVEL UP!', { size: 3, color, outline, ...particle fields }).
+  // size is the cell in px (a glyph is 5x7 cells); default outline is the page ink.
+  function spawnText(spawner, colors, x, y, text, options) {
+    var p = { x: x, y: y, size: 3, ttl: 0.9, color: colors[0], outline: '#1B1033', text: String(text), draw: drawPixelText };
+    for (var key in options) p[key] = options[key];
+    return spawner(p);
+  }
+
   // reduced: effect still runs (for its sound) but spawn/animate do nothing.
   // detail.value: 0..1 for ranges, checked for checkboxes/radios, raw value otherwise.
   // detail.speed: signed range ratio per second, for fling effects.
   function makeApi(el, origin, reduced, entry, detail) {
+    var colors = readColors(el, entry.colors);
+    var spawner = reduced ? noMotion : spawn;
     return {
       el: el,
       x: origin.x,
@@ -261,8 +320,9 @@
       value: detail.value,
       speed: detail.speed || 0,
       reduced: reduced,
-      colors: readColors(el, entry.colors),
-      spawn: reduced ? noMotion : spawn,
+      colors: colors,
+      spawn: spawner,
+      text: function (x, y, text, options) { return spawnText(spawner, colors, x, y, text, options); },
       animate: reduced ? noMotion : function (keyframes, options) { return animateElement(el, keyframes, options); },
       random: random,
       pick: pick,
@@ -505,13 +565,14 @@
   }
 
   root.sfx = {
-    version: '0.3.0',
+    version: '0.4.0',
     emit: emit,
     register: register,
     sound: setSound,
     reduceMotion: setReducedMotion,
     ambient: setAmbient,
     has: function (name) { return !!registry[name]; },
+    glyphs: GLYPH_CHARS,
     stats: function () { return { particles: particles.length, canvas: !!canvas }; }
   };
 })(globalThis);

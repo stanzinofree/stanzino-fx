@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+  <title>stanzino-fx</title>
+  <link rel="stylesheet" href="demo.css">
+  <script defer src="../stanzino-fx.js"></script>
+  <script defer src="../packs/memphis.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="tag">v0.1 · MIT · zero dipendenze</p>
+      <h1>stanzino<span>-fx</span></h1>
+      <p class="lede">Effetti giocosi per click e azioni UI. Un file, nessuna build, CSP stretta: questa pagina gira con <code>script-src 'self'; style-src 'self'</code>.</p>
+    </header>
+
+    <section aria-labelledby="memphis-title">
+      <h2 id="memphis-title">Pack Memphis</h2>
+      <div class="grid">
+        <button type="button" class="pink" data-sfx="confetti">confetti</button>
+        <button type="button" class="lime" data-sfx="zigzag">zigzag</button>
+        <button type="button" class="cyan" data-sfx="pop">pop</button>
+        <button type="button" class="yellow" data-sfx="stamp">stamp</button>
+        <button type="button" class="orange" data-sfx="sun-burst">sun-burst</button>
+        <button type="button" class="purple" data-sfx="confetti pop">confetti + pop</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="states-title">
+      <h2 id="states-title">Stati</h2>
+      <div class="grid">
+        <button type="button" disabled data-sfx="confetti">disabled</button>
+        <button type="button" aria-disabled="true" data-sfx="confetti">aria-disabled</button>
+        <button type="button" class="mono" data-sfx="confetti">palette custom</button>
+      </div>
+      <p class="note">I disabilitati non sparano. Con <code>prefers-reduced-motion</code> resta solo un cenno di opacità. Anche Invio/Spazio funzionano: l'effetto parte dal centro.</p>
+    </section>
+
+    <section aria-labelledby="usage-title">
+      <h2 id="usage-title">Uso</h2>
+<pre><code>&lt;script defer src="stanzino-fx.js"&gt;&lt;/script&gt;
+&lt;script defer src="packs/memphis.js"&gt;&lt;/script&gt;
+&lt;button data-sfx="confetti"&gt;Salva&lt;/button&gt;
+
+sfx.emit(element, 'confetti');
+sfx.register('mio-effetto', function (fx) { fx.spawn({ x: fx.x, y: fx.y }); });
+
+.mio-tema { --sfx-1: #1B1033; --sfx-2: #FF2E93; }</code></pre>
+    </section>
+  </main>
+</body>
+</html>

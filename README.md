@@ -41,6 +41,8 @@ Theme with `--sfx-1` … `--sfx-6` on the element or any ancestor. Packs can shi
 - `prefers-reduced-motion`: no particles or element motion, only a short opacity nod; sounds still play if enabled. Effects can read `fx.reduced`. Force a mode with `sfx.reduceMotion(true|false)`, back to the OS setting with `sfx.reduceMotion(null)`.
 - Delegated clicks skip `disabled` and `aria-disabled="true"`; keyboard activation bursts from the element center.
 
+**Live demo: https://stanzino-fx.vercel.app/demo/**
+
 Demo: serve the repo (`python3 -m http.server`) and open `/demo/`. Deployed on Vercel from `main` (static, no build): `vercel.json` sends `/` to `/demo/` and sets the CSP as a real header. Tests: `node --test`.
 
 MIT © stanzinofree

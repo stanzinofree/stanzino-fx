@@ -253,7 +253,7 @@
   // Pixel font: 5x7 cells, so labels look the same on every OS and need no font file.
   // Each glyph is 7 rows, one base-32 digit per row (bit 4 = leftmost cell).
   var GLYPH_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?+-.,:/[]()<>_#=*%\'$&@^';
-  var GLYPH_ROWS = 'ehhvhhhuhhuhhuehgggheuhhhhhuvgguggvvggugggehgnhhfhhhvhhhe44444e72222ichikokihggggggvhrllhhhhhpljhhehhhhheuhhugggehhhliduhhukihfgge11uv444444hhhhhhehhhhha4hhhlllahha4ahhhha4444v1248gvehjlphe4c4444eeh1248vv2421he26aiv22vgu11he68guhhev124888ehhehheehhf12c4444404eh12404044v440000v00000000cc0000c480cc0cc011248gge88888ee22222e24888428422248248g8428421248000000vaavavaa00v0v000level0op248j344800004fke5u4cik8lidehnlngf4ah0000';
+  var GLYPH_ROWS = 'ehhvhhhuhhuhhuehgggheuhhhhhuvgguggvvggugggehgnhhfhhhvhhhv44444v72222ichikokihggggggvhrllhhhhhpljhhehhhhheuhhugggehhhliduhhukihfgge11uv444444hhhhhhehhhhha4hhhlllahha4ahhhha4444v1248gvehjlphe4ck444veh1248vv2421he26aiv22vgu11he68guhhev124888ehhehheehhf12c4444404eh12404044v440000v00000000cc0000c480cc0cc011248gge88888ee22222e24888428422248248g8428421248000000vaavavaa00v0v000level0op248j344800004fke5u4cik8lidehnlngf4ah0000';
   var GLYPH_WIDTH = 5;
   var GLYPH_HEIGHT = 7;
   var glyphCache = Object.create(null);
@@ -565,7 +565,7 @@
   }
 
   root.sfx = {
-    version: '0.4.0',
+    version: '0.4.1',
     emit: emit,
     register: register,
     sound: setSound,

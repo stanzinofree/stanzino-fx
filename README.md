@@ -22,7 +22,7 @@ fx.text(fx.x, fx.y - 30, 'LEVEL UP!', { size: 3, color: fx.colors[2], vy: -80, d
 // size = pixel cell in px; outline defaults to ink, pass outline: null to drop it
 ```
 
-The same glyphs ship as a font file, **Stanzino Pixel** (`fonts/stanzino-pixel.woff2` and `.ttf`, MIT), built from the engine's table by `scripts/build-font.py` (fontTools in a venv, see `--help`):
+The same glyphs ship as a font file, **Stanzino Pixel** (`fonts/stanzino-pixel.woff2` and `.ttf`, MIT), built from the engine's table by `scripts/build-font.py` (fontTools in a venv, see `--help`). Glyphs are drawn as ASCII art in `scripts/glyphs.py`, which writes the table into the engine:
 
 ```css
 @font-face { font-family: "Stanzino Pixel"; src: url("fonts/stanzino-pixel.woff2") format("woff2"); }

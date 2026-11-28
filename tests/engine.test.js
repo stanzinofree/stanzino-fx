@@ -552,10 +552,10 @@ test('fx.text spawns pixel-font labels: same glyphs everywhere, outline then fil
   assert.ok(sfx.glyphs.includes('A') && sfx.glyphs.includes('?'));
   runFrames(1);
   const calls = body.children[0].context2d.calls;
-  // H = 17 lit cells, I = 11, ! = 6: 34 cells, traced twice (outline, fill), one fill each.
+  // H = 17 lit cells, I = 15, ! = 6: 38 cells, traced twice (outline, fill), one fill each.
   const rects = calls.filter((c) => c[0] === 'rect');
-  assert.equal(rects.length, 68);
-  assert.ok(rects.slice(34).every((c) => c[3] === 2 && c[4] === 2), 'fill cells are size x size');
+  assert.equal(rects.length, 76);
+  assert.ok(rects.slice(38).every((c) => c[3] === 2 && c[4] === 2), 'fill cells are size x size');
   assert.equal(calls.filter((c) => c[0] === 'fill').length, 2);
   assert.equal(typeof api.text, 'function');
 });

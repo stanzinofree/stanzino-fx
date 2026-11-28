@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const ROOT = path.join(__dirname, '..');
 const ENGINE = fs.readFileSync(path.join(ROOT, 'stanzino-fx.js'), 'utf8');
 const MEMPHIS = fs.readFileSync(path.join(ROOT, 'packs/memphis.js'), 'utf8');
-const MEMPHIS_EFFECTS = ['confetti', 'zigzag', 'pop', 'stamp', 'sun-burst', 'undo', 'close', 'delete'];
+const MEMPHIS_EFFECTS = ['confetti', 'zigzag', 'pop', 'stamp', 'sun-burst', 'undo', 'close', 'delete', 'slide', 'fling'];
 
 function makeElement(tag) {
   return {
@@ -297,4 +297,91 @@ test('reduceMotion overrides the OS setting until reset to null', () => {
   assert.equal(sfx.reduceMotion(null), false);
   sfx.emit(makeElement('button'), 'probe');
   assert.equal(runs, 1);
+});
+
+function makeRange(attrs) {
+  const el = makeElement('input');
+  Object.assign(el, { type: 'range', min: '0', max: '100', value: '0' });
+  for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+  return el;
+}
+
+test('range input: effect starts at the thumb and is throttled', () => {
+  const { sfx, listeners } = makeEnv();
+  const seen = [];
+  sfx.register('spark', (fx) => seen.push({ x: fx.x, y: fx.y, value: fx.value }));
+  const el = makeRange({ 'data-sfx-input': 'spark' });
+  // rect: left 10, width 100, top 20, height 40 -> thumb track from 18 to 102
+  el.value = '50';
+  listeners.input({ target: el, timeStamp: 1000 });
+  el.value = '60';
+  listeners.input({ target: el, timeStamp: 1020 }); // throttled
+  el.value = '100';
+  listeners.input({ target: el, timeStamp: 1100 });
+  assert.deepEqual(seen, [{ x: 60, y: 40, value: 0.5 }, { x: 102, y: 40, value: 1 }]);
+});
+
+test('range release: speed only when the thumb was still moving', () => {
+  const { sfx, listeners } = makeEnv();
+  const speeds = [];
+  sfx.register('fling', (fx) => speeds.push(fx.speed));
+  const el = makeRange({ 'data-sfx-change': 'fling' });
+  for (const [value, time] of [[0, 1000], [20, 1016], [40, 1032], [60, 1048]]) {
+    el.value = String(value);
+    listeners.input({ target: el, timeStamp: time });
+  }
+  listeners.change({ target: el, timeStamp: 1060 });
+  listeners.change({ target: el, timeStamp: 1400 });
+  assert.ok(speeds[0] > 5, `fast release reports speed, got ${speeds[0]}`);
+  assert.equal(speeds[1], 0, 'release after a pause is not a fling');
+});
+
+test('checkbox change passes checked state; disabled controls stay quiet', () => {
+  const { sfx, listeners } = makeEnv();
+  const values = [];
+  sfx.register('tick', (fx) => values.push(fx.value));
+  const box = makeElement('input');
+  Object.assign(box, { type: 'checkbox', checked: true });
+  box.setAttribute('data-sfx-change', 'tick');
+  listeners.change({ target: box, timeStamp: 1 });
+  box.checked = false;
+  listeners.change({ target: box, timeStamp: 2 });
+  box.disabled = true;
+  listeners.change({ target: box, timeStamp: 3 });
+  assert.deepEqual(values, [true, false]);
+});
+
+test('styled thumbs: --sfx-thumb-size moves the origin', () => {
+  const { sfx, listeners } = makeEnv({ cssColors: { '--sfx-thumb-size': '24px' } });
+  let x;
+  sfx.register('spark', (fx) => { x = fx.x; });
+  const el = makeRange({ 'data-sfx-input': 'spark' });
+  el.value = '0';
+  listeners.input({ target: el, timeStamp: 1 });
+  assert.equal(x, 22); // left 10 + half thumb 12
+});
+
+test('memphis fling: a fast release bursts, a still one only settles', () => {
+  const { sfx, loadMemphis } = makeEnv();
+  loadMemphis();
+  sfx.emit(makeElement('input'), 'fling', null, { speed: 0 });
+  const settle = sfx.stats().particles;
+  sfx.emit(makeElement('input'), 'fling', null, { speed: 8 });
+  assert.equal(settle, 1, 'still release: one settle ring');
+  assert.ok(sfx.stats().particles - settle >= 20, 'fast release: a burst');
+});
+
+test('a keyboard step after a fling does not inherit the old speed', () => {
+  const { sfx, listeners } = makeEnv();
+  const speeds = [];
+  sfx.register('fling', (fx) => speeds.push(fx.speed));
+  const el = makeRange({ 'data-sfx-change': 'fling' });
+  for (const [value, time] of [[0, 1000], [30, 1016], [60, 1032], [90, 1048]]) {
+    el.value = String(value);
+    listeners.input({ target: el, timeStamp: time });
+  }
+  el.value = '89';
+  listeners.input({ target: el, timeStamp: 3000 });
+  listeners.change({ target: el, timeStamp: 3000 });
+  assert.ok(Math.abs(speeds[0]) < 0.1, `keyboard step is slow, got ${speeds[0]}`);
 });

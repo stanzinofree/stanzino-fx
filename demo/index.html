@@ -13,7 +13,7 @@
   <script defer src="demo.js"></script>
 </head>
 <body>
-  <main>
+  <main class="palette-memphis" id="demo">
     <header class="hero">
       <h1><span>stanzino</span><span>-fx</span></h1>
       <p class="lead">Effetti giocosi per click e azioni, in un solo file senza dipendenze.</p>
@@ -38,7 +38,7 @@
         <button type="button" class="chip swatch palette-ocean" data-palette="ocean" data-sfx="confetti" aria-pressed="false"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Oceano</button>
       </div>
 
-      <ul class="effects palette-memphis" id="effects">
+      <ul class="effects" id="effects">
         <li><button type="button" class="fx pink" data-sfx="confetti">confetti</button><code>data-sfx="confetti"</code></li>
         <li><button type="button" class="fx lime" data-sfx="zigzag">zigzag</button><code>data-sfx="zigzag"</code></li>
         <li><button type="button" class="fx cyan" data-sfx="pop">pop</button><code>data-sfx="pop"</code></li>
@@ -49,6 +49,17 @@
         <li><button type="button" class="fx orange" data-sfx="delete">delete</button><code>data-sfx="delete"</code></li>
         <li><button type="button" class="fx purple" data-sfx="confetti pop">confetti + pop</button><code>data-sfx="confetti pop"</code></li>
       </ul>
+    </section>
+
+    <section aria-labelledby="controls-title">
+      <h2 id="controls-title"><mark>Controlli nativi</mark></h2>
+      <p class="note">Trascinalo veloce e lascialo andare mentre si muove.</p>
+      <div class="range">
+        <label for="volume">Volume</label>
+        <input id="volume" type="range" min="0" max="100" value="40" data-sfx-input="slide" data-sfx-change="fling">
+        <output for="volume" id="volume-value">40%</output>
+      </div>
+      <code class="snippet">&lt;input type="range" data-sfx-input="slide" data-sfx-change="fling"&gt;</code>
     </section>
 
     <section aria-labelledby="states-title">

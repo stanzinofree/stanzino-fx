@@ -1,6 +1,6 @@
 # stanzino-fx
 
-Playful UI effects (confetti, zigzag, pop, stamp, sun-burst, undo, close, delete) for clicks and actions. One vanilla file, no build, no dependencies, works under a strict CSP (`script-src 'self'; style-src 'self'`).
+Playful UI effects (confetti, zigzag, pop, stamp, sun-burst, undo, close, delete, slide, fling) for clicks and actions. One vanilla file, no build, no dependencies, works under a strict CSP (`script-src 'self'; style-src 'self'`).
 
 ```html
 <script defer src="stanzino-fx.js"></script>
@@ -22,6 +22,17 @@ sfx.sound(true, 0.5);   // on, volume 0..1
 sfx.sound(false);       // off
 // in an effect: fx.tone([{ freq: 440, to: 880, at: 0, duration: 0.1, wave: 'square', volume: 0.12 }])
 ```
+
+Native controls keep their own markup and accessibility; attach effects per event:
+
+```html
+<input type="range" data-sfx-input="slide" data-sfx-change="fling">
+<input type="checkbox" data-sfx-change="pop">
+```
+
+- `data-sfx` fires on click, `data-sfx-input` while the value changes (60 ms throttle on ranges), `data-sfx-change` on commit (a range commits on release).
+- Range effects start at the thumb and get `fx.value` (0..1) and `fx.speed` (signed, per second; non-zero only if the thumb was still moving on release). Checkboxes and radios get `fx.value = checked`.
+- Styled range thumbs: declare their size with `--sfx-thumb-size` so the effect lines up (default 16px; horizontal, left-to-right ranges).
 
 Theme with `--sfx-1` … `--sfx-6` on the element or any ancestor. Packs can ship their own fallback palette: `sfx.register(name, fn, { colors: [...] })`.
 

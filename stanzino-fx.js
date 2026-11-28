@@ -246,11 +246,15 @@
   function noMotion() { return null; }
 
   // reduced: effect still runs (for its sound) but spawn/animate do nothing.
-  function makeApi(el, origin, reduced, entry) {
+  // detail.value: 0..1 for ranges, checked for checkboxes/radios, raw value otherwise.
+  // detail.speed: signed range ratio per second, for fling effects.
+  function makeApi(el, origin, reduced, entry, detail) {
     return {
       el: el,
       x: origin.x,
       y: origin.y,
+      value: detail.value,
+      speed: detail.speed || 0,
       reduced: reduced,
       colors: readColors(el, entry.colors),
       spawn: reduced ? noMotion : spawn,
@@ -261,7 +265,7 @@
     };
   }
 
-  function emit(el, names, point) {
+  function emit(el, names, point, detail) {
     if (!el) return false;
     var effects = String(names || '').split(/\s+/).filter(Boolean).map(function (name) {
       if (!registry[name]) root.console && root.console.warn('[sfx] unknown effect: ' + name);
@@ -278,7 +282,7 @@
     var origin = point && typeof point.x === 'number' ? point : centerOf(el);
     effects.forEach(function (entry) {
       try {
-        entry.fn(makeApi(el, origin, reduced, entry));
+        entry.fn(makeApi(el, origin, reduced, entry, detail || {}));
       } catch (error) {
         root.console && root.console.error('[sfx] effect failed', error);
       }
@@ -298,15 +302,100 @@
     return el.disabled === true || el.getAttribute('aria-disabled') === 'true';
   }
 
+  function closestWith(node, attribute) {
+    return node && node.closest ? node.closest('[' + attribute + ']') : null;
+  }
+
   function onClick(event) {
-    var target = event.target && event.target.closest ? event.target.closest('[data-sfx]') : null;
+    var target = closestWith(event.target, 'data-sfx');
     if (!target || isDisabled(target)) return;
     // detail === 0 means keyboard activation: no pointer, burst from the element center.
     var point = event.detail === 0 ? null : { x: event.clientX, y: event.clientY };
     emit(target, target.getAttribute('data-sfx'), point);
   }
 
-  if (root.document) root.document.addEventListener('click', onClick);
+  // Native controls: data-sfx-input fires while the value changes (throttled),
+  // data-sfx-change fires on commit (a range commits on release).
+  var INPUT_THROTTLE_MS = 60;
+  var FLING_WINDOW_MS = 120; // a release counts as a fling only if the thumb was still moving
+  // Native thumbs are ~16px; styled thumbs declare --sfx-thumb-size. Horizontal, LTR only.
+  var DEFAULT_THUMB = 16;
+
+  function thumbHalf(el) {
+    var style = root.getComputedStyle ? root.getComputedStyle(el) : null;
+    var size = style ? parseFloat(style.getPropertyValue('--sfx-thumb-size')) : NaN;
+    return (isNaN(size) ? DEFAULT_THUMB : size) / 2;
+  }
+  var controlState = typeof WeakMap === 'function' ? new WeakMap() : null;
+
+  function rangeRatio(el) {
+    var min = parseFloat(el.min);
+    var max = parseFloat(el.max);
+    if (isNaN(min)) min = 0;
+    if (isNaN(max)) max = 100;
+    var ratio = (parseFloat(el.value) - min) / (max - min);
+    return max > min && !isNaN(ratio) ? Math.min(1, Math.max(0, ratio)) : 0;
+  }
+
+  function controlDetail(el) {
+    if (el.type === 'range') return { value: rangeRatio(el) };
+    if (el.type === 'checkbox' || el.type === 'radio') return { value: el.checked };
+    return { value: el.value };
+  }
+
+  function controlPoint(el, detail) {
+    if (el.type !== 'range') return null;
+    var r = el.getBoundingClientRect();
+    var half = thumbHalf(el);
+    return { x: r.left + half + detail.value * (r.width - 2 * half), y: r.top + r.height / 2 };
+  }
+
+  // Smoothed signed speed of a range, tracked even when the input effect is throttled.
+  function trackRange(el, value, time) {
+    var state = controlState.get(el) || { speed: 0 };
+    // After a pause the old speed is stale: start smoothing from rest.
+    if (state.time !== undefined && time - state.time > FLING_WINDOW_MS) state.speed = 0;
+    if (state.time !== undefined && time > state.time) {
+      var instant = (value - state.value) / ((time - state.time) / 1000);
+      state.speed = state.speed * 0.5 + instant * 0.5;
+    }
+    state.value = value;
+    state.time = time;
+    controlState.set(el, state);
+    return state;
+  }
+
+  function onInput(event) {
+    var el = event.target;
+    if (!el || !el.getAttribute || isDisabled(el)) return;
+    var names = el.getAttribute('data-sfx-input');
+    var detail = controlDetail(el);
+    var state = el.type === 'range' && controlState ? trackRange(el, detail.value, event.timeStamp) : null;
+    if (!names) return;
+    if (state) {
+      if (state.emitted !== undefined && event.timeStamp - state.emitted < INPUT_THROTTLE_MS) return;
+      state.emitted = event.timeStamp;
+      detail.speed = state.speed;
+    }
+    emit(el, names, controlPoint(el, detail), detail);
+  }
+
+  function onChange(event) {
+    var el = event.target;
+    if (!el || !el.getAttribute || isDisabled(el)) return;
+    var names = el.getAttribute('data-sfx-change');
+    if (!names) return;
+    var detail = controlDetail(el);
+    var state = controlState && controlState.get(el);
+    detail.speed = state && event.timeStamp - state.time <= FLING_WINDOW_MS ? state.speed : 0;
+    emit(el, names, controlPoint(el, detail), detail);
+  }
+
+  if (root.document) {
+    root.document.addEventListener('click', onClick);
+    root.document.addEventListener('input', onInput);
+    root.document.addEventListener('change', onChange);
+  }
 
   root.sfx = {
     version: '0.1.0',

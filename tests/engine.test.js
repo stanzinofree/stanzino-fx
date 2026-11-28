@@ -19,7 +19,7 @@ function makeElement(tag) {
     parentNode: null,
     setAttribute(key, value) { this.attrs[key] = String(value); },
     getAttribute(key) { return key in this.attrs ? this.attrs[key] : null; },
-    getContext() { return fake2d(); },
+    getContext() { this.context2d = this.context2d || fake2d(); return this.context2d; },
     animate(keyframes, options) { this.animations.push({ keyframes, options }); return {}; },
     getBoundingClientRect() { return { left: 10, top: 20, width: 100, height: 40 }; },
     closest(selector) { return selector === '[data-sfx]' && 'data-sfx' in this.attrs ? this : null; }
@@ -28,7 +28,10 @@ function makeElement(tag) {
 
 // 2D context stub: every method is a no-op, properties are writable.
 function fake2d() {
-  return new Proxy({}, { get: (target, key) => (key in target ? target[key] : () => {}) });
+  const calls = [];
+  return new Proxy({ calls }, {
+    get: (target, key) => (key in target ? target[key] : (...args) => calls.push([key, ...args]))
+  });
 }
 
 function makeEnv({ reduced = false, cssColors = {}, withAudio = true } = {}) {
@@ -247,4 +250,38 @@ test('pack palette is the fallback, CSS custom properties still win', () => {
   sfx.register('gold', (fx) => { colors = fx.colors; }, { colors: ['#111111', '#222222', '#333333'] });
   sfx.emit(makeElement('button'), 'gold');
   assert.deepEqual([...colors], ['#111111', '#ABCDEF', '#333333', '#111111', '#222222', '#333333']);
+});
+
+test('particles stay at full strength, then fade and shrink in the tail', () => {
+  const { sfx, runFrames } = makeEnv();
+  const seen = [];
+  sfx.register('probe', (fx) => fx.spawn({ ttl: 1, draw: (c, p) => seen.push([p.age, c.globalAlpha]) }));
+  sfx.emit(makeElement('button'), 'probe');
+  runFrames(80, 16);
+  const early = seen.filter(([age]) => age < 0.65);
+  const late = seen.filter(([age]) => age > 0.9);
+  assert.ok(early.length && early.every(([, alpha]) => alpha === 1), 'opaque before 70% of life');
+  assert.ok(late.length && late.every(([, alpha]) => alpha < 0.4), 'fading near the end');
+});
+
+test('outline strokes built-in shapes in the outline colour', () => {
+  const { sfx, body, runFrames } = makeEnv();
+  sfx.register('ink', (fx) => fx.spawn({ shape: 'tri', outline: '#1B1033', outlineWidth: 3, ttl: 1 }));
+  sfx.emit(makeElement('button'), 'ink');
+  const context = body.children[0].context2d;
+  runFrames(1);
+  const names = context.calls.map((call) => call[0]);
+  assert.ok(names.includes('fill') && names.includes('stroke'));
+  assert.equal(context.strokeStyle, '#1B1033');
+  assert.equal(context.lineWidth, 3);
+});
+
+test('flip squashes the vertical axis over time', () => {
+  const { sfx, body, runFrames } = makeEnv();
+  sfx.register('flake', (fx) => fx.spawn({ flip: Math.PI, ttl: 2 }));
+  sfx.emit(makeElement('button'), 'flake');
+  const context = body.children[0].context2d;
+  runFrames(30, 16);
+  const scales = context.calls.filter((call) => call[0] === 'scale').map((call) => call[2]);
+  assert.ok(Math.min(...scales) < 0.9, 'vertical scale shrinks as it turns');
 });

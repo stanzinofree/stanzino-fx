@@ -31,6 +31,7 @@
   }
 
   sfx.register('confetti', function (fx) {
+    fx.tone([{ freq: 523, duration: 0.07, wave: 'triangle' }, { freq: 659, at: 0.06, duration: 0.07, wave: 'triangle' }, { freq: 784, at: 0.12, duration: 0.12, wave: 'triangle' }]);
     fx.animate([
       { transform: 'scale(1)' },
       { transform: 'scale(1.1, 0.9)' },
@@ -51,6 +52,7 @@
   });
 
   sfx.register('zigzag', function (fx) {
+    fx.tone([{ freq: 900, to: 300, duration: 0.18, wave: 'sawtooth', volume: 0.06 }]);
     burst(fx, 8, function (angle, i) {
       return {
         x: fx.x, y: fx.y,
@@ -62,6 +64,7 @@
   });
 
   sfx.register('pop', function (fx) {
+    fx.tone([{ freq: 420, to: 980, duration: 0.08 }]);
     fx.animate([
       { transform: 'scale(1)' },
       { transform: 'scale(1.15)' },
@@ -80,6 +83,7 @@
   });
 
   sfx.register('stamp', function (fx) {
+    fx.tone([{ freq: 140, to: 60, duration: 0.14, volume: 0.2 }]);
     fx.animate([
       { transform: 'scale(1.35) rotate(-8deg)', opacity: 0.4 },
       { transform: 'scale(0.95) rotate(-3deg)', opacity: 1, offset: 0.6 },
@@ -98,6 +102,7 @@
   });
 
   sfx.register('sun-burst', function (fx) {
+    fx.tone([{ freq: 330, to: 1320, duration: 0.35, wave: 'triangle', volume: 0.08 }]);
     var spin = fx.random(-1, 1);
     burst(fx, 16, function (angle, i) {
       return {

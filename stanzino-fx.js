@@ -156,16 +156,62 @@
   function random(min, max) { return min + Math.random() * (max - min); }
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
 
-  function makeApi(el, origin) {
+  // Sound: off by default, synthesized with Web Audio, no audio files.
+  var soundOn = false;
+  var masterVolume = 1;
+  var audio = null;
+
+  function setSound(on, volume) {
+    if (arguments.length) soundOn = !!on;
+    if (typeof volume === 'number') masterVolume = Math.min(1, Math.max(0, volume));
+    return soundOn;
+  }
+
+  function audioContext() {
+    if (audio) return audio;
+    var Ctor = root.AudioContext || root.webkitAudioContext;
+    audio = Ctor ? new Ctor() : null;
+    return audio;
+  }
+
+  // notes: [{ freq, to?, at?, duration?, wave?, volume? }], times in seconds.
+  function playTones(notes) {
+    if (!soundOn || !masterVolume || !audioContext()) return false;
+    if (audio.state === 'suspended') audio.resume();
+    var start = audio.currentTime;
+    notes.forEach(function (note) {
+      var begin = start + (note.at || 0);
+      var end = begin + (note.duration || 0.1);
+      var oscillator = audio.createOscillator();
+      var gain = audio.createGain();
+      oscillator.type = note.wave || 'square';
+      oscillator.frequency.setValueAtTime(note.freq, begin);
+      if (note.to) oscillator.frequency.exponentialRampToValueAtTime(note.to, end);
+      gain.gain.setValueAtTime((note.volume || 0.12) * masterVolume, begin);
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
+      oscillator.connect(gain);
+      gain.connect(audio.destination);
+      oscillator.start(begin);
+      oscillator.stop(end);
+    });
+    return true;
+  }
+
+  function noMotion() { return null; }
+
+  // reduced: effect still runs (for its sound) but spawn/animate do nothing.
+  function makeApi(el, origin, reduced) {
     return {
       el: el,
       x: origin.x,
       y: origin.y,
+      reduced: reduced,
       colors: readColors(el),
-      spawn: spawn,
-      animate: function (keyframes, options) { return animateElement(el, keyframes, options); },
+      spawn: reduced ? noMotion : spawn,
+      animate: reduced ? noMotion : function (keyframes, options) { return animateElement(el, keyframes, options); },
       random: random,
-      pick: pick
+      pick: pick,
+      tone: playTones
     };
   }
 
@@ -177,15 +223,16 @@
     }).filter(Boolean);
     if (!effects.length) return false;
 
-    if (reducedMotion()) {
+    var reduced = reducedMotion();
+    if (reduced) {
       animateElement(el, [{ opacity: 1 }, { opacity: 0.6 }, { opacity: 1 }], { duration: 200 });
-      return true;
+      if (!soundOn) return true;
     }
 
     var origin = point && typeof point.x === 'number' ? point : centerOf(el);
     effects.forEach(function (effect) {
       try {
-        effect(makeApi(el, origin));
+        effect(makeApi(el, origin, reduced));
       } catch (error) {
         root.console && root.console.error('[sfx] effect failed', error);
       }
@@ -217,6 +264,7 @@
     version: '0.1.0',
     emit: emit,
     register: register,
+    sound: setSound,
     has: function (name) { return !!registry[name]; },
     stats: function () { return { particles: particles.length, canvas: !!canvas }; }
   };

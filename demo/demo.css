@@ -57,6 +57,9 @@ button:disabled, button[aria-disabled="true"] {
   cursor: not-allowed; opacity: 0.5; transform: none; box-shadow: 5px 5px 0 var(--ink);
 }
 
+.toggle { padding: 10px 14px; font-size: 0.95rem; }
+.toggle[aria-pressed="true"] { background: var(--lime); }
+
 .pink { background: var(--pink); }
 .lime { background: var(--lime); }
 .cyan { background: var(--cyan); }

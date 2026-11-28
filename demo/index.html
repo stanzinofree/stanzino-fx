@@ -29,13 +29,13 @@
       <div class="controls" role="group" aria-label="Opzioni della demo">
         <button type="button" class="chip" id="sound-toggle" aria-pressed="false">Suoni 8-bit</button>
         <button type="button" class="chip" id="motion-toggle" aria-pressed="false">Simula reduced motion</button>
-        <label class="chip select">Palette
-          <select id="palette">
-            <option value="memphis">Memphis</option>
-            <option value="ink">Inchiostro</option>
-            <option value="sunset">Tramonto</option>
-          </select>
-        </label>
+      </div>
+
+      <div class="controls" role="group" aria-label="Palette degli effetti">
+        <button type="button" class="chip swatch palette-memphis" data-palette="memphis" data-sfx="confetti" aria-pressed="true"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Memphis</button>
+        <button type="button" class="chip swatch palette-ink" data-palette="ink" data-sfx="confetti" aria-pressed="false"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Inchiostro</button>
+        <button type="button" class="chip swatch palette-pastel" data-palette="pastel" data-sfx="confetti" aria-pressed="false"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Pastello</button>
+        <button type="button" class="chip swatch palette-ocean" data-palette="ocean" data-sfx="confetti" aria-pressed="false"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Oceano</button>
       </div>
 
       <ul class="effects palette-memphis" id="effects">

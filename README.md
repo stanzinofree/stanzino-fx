@@ -15,6 +15,13 @@ sfx.register('my-effect', function (fx) {   // fx: el, x, y, colors, spawn, anim
 });
 ```
 
+Labels use a built-in 5×7 pixel font drawn on the canvas, so they look the same on every OS and need no font file (uppercase, digits and common punctuation; `sfx.glyphs` lists them):
+
+```js
+fx.text(fx.x, fx.y - 30, 'LEVEL UP!', { size: 3, color: fx.colors[2], vy: -80, drag: 1.2 });
+// size = pixel cell in px; outline defaults to ink, pass outline: null to drop it
+```
+
 Optional 8-bit sounds, synthesized with Web Audio (no audio files), **off by default**:
 
 ```js

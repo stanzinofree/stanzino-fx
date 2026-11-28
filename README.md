@@ -23,7 +23,7 @@ sfx.sound(false);       // off
 // in an effect: fx.tone([{ freq: 440, to: 880, at: 0, duration: 0.1, wave: 'square', volume: 0.12 }])
 ```
 
-Theme with `--sfx-1` … `--sfx-6` on the element or any ancestor.
+Theme with `--sfx-1` … `--sfx-6` on the element or any ancestor. Packs can ship their own fallback palette: `sfx.register(name, fn, { colors: [...] })`.
 
 - Canvas overlay is created on first effect and removed when idle; max 400 particles.
 - `prefers-reduced-motion`: no particles or element motion, only a short opacity nod; sounds still play if enabled. Effects can read `fx.reduced`.

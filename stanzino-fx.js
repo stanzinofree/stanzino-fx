@@ -34,12 +34,12 @@
     return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
-  function readColors(el) {
+  function readColors(el, fallback) {
     var style = root.getComputedStyle ? root.getComputedStyle(el) : null;
     var colors = [];
     for (var i = 1; i <= PALETTE_SIZE; i++) {
       var value = style ? String(style.getPropertyValue('--sfx-' + i) || '').trim() : '';
-      colors.push(value || FALLBACK_COLORS[i - 1]);
+      colors.push(value || fallback[(i - 1) % fallback.length]);
     }
     return colors;
   }
@@ -200,13 +200,13 @@
   function noMotion() { return null; }
 
   // reduced: effect still runs (for its sound) but spawn/animate do nothing.
-  function makeApi(el, origin, reduced) {
+  function makeApi(el, origin, reduced, entry) {
     return {
       el: el,
       x: origin.x,
       y: origin.y,
       reduced: reduced,
-      colors: readColors(el),
+      colors: readColors(el, entry.colors),
       spawn: reduced ? noMotion : spawn,
       animate: reduced ? noMotion : function (keyframes, options) { return animateElement(el, keyframes, options); },
       random: random,
@@ -230,9 +230,9 @@
     }
 
     var origin = point && typeof point.x === 'number' ? point : centerOf(el);
-    effects.forEach(function (effect) {
+    effects.forEach(function (entry) {
       try {
-        effect(makeApi(el, origin, reduced));
+        entry.fn(makeApi(el, origin, reduced, entry));
       } catch (error) {
         root.console && root.console.error('[sfx] effect failed', error);
       }
@@ -240,10 +240,12 @@
     return true;
   }
 
-  function register(name, fn) {
+  // options.colors: pack palette used when --sfx-N is not set.
+  function register(name, fn, options) {
     if (typeof name !== 'string' || !name) throw new TypeError('sfx.register: name must be a non-empty string');
     if (typeof fn !== 'function') throw new TypeError('sfx.register: effect must be a function');
-    registry[name] = fn;
+    var colors = options && Array.isArray(options.colors) && options.colors.length ? options.colors.slice() : FALLBACK_COLORS;
+    registry[name] = { fn: fn, colors: colors };
   }
 
   function isDisabled(el) {

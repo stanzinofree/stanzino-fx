@@ -61,6 +61,17 @@
         <output for="volume" id="volume-value">40%</output>
       </div>
       <code class="snippet">&lt;input type="range" data-sfx-input="slide" data-sfx-change="fling"&gt;</code>
+
+      <div class="options">
+        <label class="option"><input type="checkbox" class="check" data-sfx-change="check"> Ricordami</label>
+        <label class="option"><input type="checkbox" class="switch" role="switch" data-sfx-change="toggle"> Notifiche</label>
+        <fieldset class="option-group">
+          <legend>Piano</legend>
+          <label class="option"><input type="radio" class="radio" name="plan" value="base" checked data-sfx-change="pick"> Base</label>
+          <label class="option"><input type="radio" class="radio" name="plan" value="pro" data-sfx-change="pick"> Pro</label>
+        </fieldset>
+      </div>
+      <code class="snippet">data-sfx-change="check", "toggle" (role="switch"), "pick" (radio)</code>
     </section>
 
     <section aria-labelledby="states-title">

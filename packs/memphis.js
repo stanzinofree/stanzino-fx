@@ -72,6 +72,15 @@
     inkStroke(c, p, Math.max(5, p.size / 6));
   }
 
+  function drawCheck(c, p) {
+    var h = p.size / 2;
+    c.beginPath();
+    c.moveTo(-h, 0);
+    c.lineTo(-h * 0.25, h * 0.7);
+    c.lineTo(h, -h * 0.7);
+    inkStroke(c, p, Math.max(5, p.size / 6));
+  }
+
   sfx.register('confetti', function (fx) {
     fx.tone([{ freq: 523, duration: 0.07, wave: 'triangle' }, { freq: 659, at: 0.06, duration: 0.07, wave: 'triangle' }, { freq: 784, at: 0.12, duration: 0.12, wave: 'triangle' }]);
     fx.animate([
@@ -266,5 +275,57 @@
         color: fx.pick(fx.colors), outline: INK
       });
     }
+  });
+  // Checkbox (data-sfx-change): a tick pops on check, a small puff drops on uncheck.
+  sfx.register('check', function (fx) {
+    if (fx.value === false) {
+      fx.tone([{ freq: 520, to: 300, duration: 0.08, wave: 'triangle', volume: 0.06 }]);
+      for (var k = 0; k < 4; k++) {
+        fx.spawn({ x: fx.x + fx.random(-8, 8), y: fx.y, vx: fx.random(-60, 60), vy: fx.random(-80, -20), ay: 900,
+          size: fx.random(5, 8), shape: 'circle', ttl: 0.45, color: fx.colors[5], outline: INK });
+      }
+      return;
+    }
+    fx.tone([{ freq: 660, duration: 0.05, wave: 'triangle' }, { freq: 990, at: 0.05, duration: 0.09, wave: 'triangle' }]);
+    fx.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 240, easing: 'ease-out' });
+    fx.spawn({ x: fx.x + 4, y: fx.y - 10, size: 22, grow: 30, rotation: -0.1, ttl: 0.55, color: fx.colors[1], draw: drawCheck });
+    burst(fx, 8, function (angle, i) {
+      return { x: fx.x, y: fx.y, vx: Math.cos(angle) * 240, vy: Math.sin(angle) * 240, drag: 5,
+        size: 7, shape: i % 2 ? 'circle' : 'tri', rotation: angle, ttl: 0.4, color: fx.colors[i % fx.colors.length], outline: INK };
+    });
+  });
+
+  // Switch (data-sfx-change on a role="switch" checkbox): sparks follow the knob.
+  sfx.register('toggle', function (fx) {
+    var rect = fx.el.getBoundingClientRect();
+    var on = fx.value !== false;
+    var knobX = on ? rect.right - rect.height / 2 : rect.left + rect.height / 2;
+    var y = rect.top + rect.height / 2;
+    if (!on) {
+      fx.tone([{ freq: 440, to: 180, duration: 0.12, wave: 'triangle', volume: 0.07 }]);
+      fx.spawn({ x: knobX, y: y, size: rect.height, grow: -rect.height * 2, shape: 'ring', lineWidth: 3, ttl: 0.35, color: fx.colors[2], outline: INK });
+      return;
+    }
+    fx.tone([{ freq: 330, to: 880, duration: 0.12 }, { freq: 1320, at: 0.1, duration: 0.06, volume: 0.06 }]);
+    fx.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], { duration: 200, easing: 'ease-out' });
+    for (var i = 0; i < 10; i++) {
+      var angle = fx.random(-0.9, 0.9);
+      var speed = fx.random(200, 420);
+      fx.spawn({ x: knobX, y: y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, drag: 4,
+        size: fx.random(8, 12), shape: fx.pick(['strip', 'tri']), rotation: angle, ttl: 0.45,
+        color: fx.pick(fx.colors), outline: INK });
+    }
+    fx.spawn({ x: knobX, y: y, size: rect.height, grow: 120, shape: 'ring', lineWidth: 4, ttl: 0.35, color: fx.colors[1], outline: INK });
+  });
+
+  // Radio (data-sfx-change): a ring and a few dots around the chosen option.
+  sfx.register('pick', function (fx) {
+    fx.tone([{ freq: 784, duration: 0.07, wave: 'triangle' }]);
+    fx.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
+    fx.spawn({ x: fx.x, y: fx.y, size: 14, grow: 120, shape: 'ring', lineWidth: 4, ttl: 0.35, color: fx.colors[4], outline: INK });
+    burst(fx, 6, function (angle, i) {
+      return { x: fx.x, y: fx.y, vx: Math.cos(angle) * 200, vy: Math.sin(angle) * 200, drag: 6,
+        size: 7, shape: 'circle', ttl: 0.35, color: fx.colors[i % fx.colors.length], outline: INK };
+    });
   });
 })(globalThis);

@@ -1,0 +1,179 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const ROOT = path.join(__dirname, '..');
+const ENGINE = fs.readFileSync(path.join(ROOT, 'stanzino-fx.js'), 'utf8');
+const MEMPHIS = fs.readFileSync(path.join(ROOT, 'packs/memphis.js'), 'utf8');
+const MEMPHIS_EFFECTS = ['confetti', 'zigzag', 'pop', 'stamp', 'sun-burst'];
+
+function makeElement(tag) {
+  return {
+    tagName: tag,
+    style: {},
+    attrs: {},
+    animations: [],
+    parentNode: null,
+    setAttribute(key, value) { this.attrs[key] = String(value); },
+    getAttribute(key) { return key in this.attrs ? this.attrs[key] : null; },
+    getContext() { return fake2d(); },
+    animate(keyframes, options) { this.animations.push({ keyframes, options }); return {}; },
+    getBoundingClientRect() { return { left: 10, top: 20, width: 100, height: 40 }; },
+    closest(selector) { return selector === '[data-sfx]' && 'data-sfx' in this.attrs ? this : null; }
+  };
+}
+
+// 2D context stub: every method is a no-op, properties are writable.
+function fake2d() {
+  return new Proxy({}, { get: (target, key) => (key in target ? target[key] : () => {}) });
+}
+
+function makeEnv({ reduced = false, cssColors = {} } = {}) {
+  const frames = [];
+  const listeners = {};
+  const warnings = [];
+  const body = {
+    children: [],
+    appendChild(node) { node.parentNode = body; this.children.push(node); },
+    removeChild(node) { this.children.splice(this.children.indexOf(node), 1); node.parentNode = null; }
+  };
+  const sandbox = {
+    document: {
+      body,
+      createElement: makeElement,
+      addEventListener(type, fn) { listeners[type] = fn; }
+    },
+    innerWidth: 800,
+    innerHeight: 600,
+    devicePixelRatio: 2,
+    console: { warn: (msg) => warnings.push(msg), error: (...args) => warnings.push(args.join(' ')) },
+    matchMedia: () => ({ matches: reduced }),
+    getComputedStyle: () => ({ getPropertyValue: (name) => cssColors[name] || '' }),
+    requestAnimationFrame(fn) { frames.push(fn); return frames.length; },
+    addEventListener() {},
+    removeEventListener() {}
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(ENGINE, sandbox);
+
+  let now = 0;
+  function runFrames(count, ms = 16) {
+    for (let i = 0; i < count && frames.length; i++) {
+      now += ms;
+      frames.shift()(now);
+    }
+  }
+  function loadMemphis() { vm.runInContext(MEMPHIS, sandbox); }
+  return { sfx: sandbox.sfx, body, listeners, warnings, runFrames, loadMemphis };
+}
+
+test('register validates its arguments', () => {
+  const { sfx } = makeEnv();
+  assert.throws(() => sfx.register('', () => {}), { name: 'TypeError' });
+  assert.throws(() => sfx.register('x', 'nope'), { name: 'TypeError' });
+  sfx.register('x', () => {});
+  assert.equal(sfx.has('x'), true);
+});
+
+test('emit with unknown effect returns false and warns', () => {
+  const { sfx, body, warnings } = makeEnv();
+  assert.equal(sfx.emit(makeElement('button'), 'missing'), false);
+  assert.equal(body.children.length, 0);
+  assert.match(warnings[0], /unknown effect: missing/);
+});
+
+test('emit passes center origin and fallback colors, canvas lives only while busy', () => {
+  const { sfx, body, runFrames } = makeEnv();
+  let seen;
+  sfx.register('dot', (fx) => { seen = fx; fx.spawn({ x: fx.x, y: fx.y, ttl: 0.1 }); });
+
+  assert.equal(sfx.emit(makeElement('button'), 'dot'), true);
+  assert.equal(seen.x, 60);
+  assert.equal(seen.y, 40);
+  assert.equal(seen.colors.length, 6);
+  assert.equal(seen.colors[0], '#FF2E93');
+
+  const canvas = body.children[0];
+  assert.equal(canvas.tagName, 'canvas');
+  assert.equal(canvas.width, 1600, 'canvas scaled by devicePixelRatio');
+  assert.equal(canvas.style.pointerEvents, 'none');
+  assert.equal(canvas.attrs['aria-hidden'], 'true');
+
+  runFrames(20);
+  assert.deepEqual({ ...sfx.stats() }, { particles: 0, canvas: false });
+  assert.equal(body.children.length, 0);
+});
+
+test('CSS custom properties override palette', () => {
+  const { sfx } = makeEnv({ cssColors: { '--sfx-1': ' #123456 ' } });
+  let colors;
+  sfx.register('c', (fx) => { colors = fx.colors; });
+  sfx.emit(makeElement('button'), 'c');
+  assert.equal(colors[0], '#123456');
+  assert.equal(colors[1], '#B6FF1A');
+});
+
+test('particle count is capped', () => {
+  const { sfx } = makeEnv();
+  sfx.register('flood', (fx) => { for (let i = 0; i < 1000; i++) fx.spawn({}); });
+  sfx.emit(makeElement('button'), 'flood');
+  assert.equal(sfx.stats().particles, 400);
+});
+
+test('a throwing effect does not break the others', () => {
+  const { sfx, warnings } = makeEnv();
+  let ran = false;
+  sfx.register('bad', () => { throw new Error('boom'); });
+  sfx.register('good', () => { ran = true; });
+  assert.equal(sfx.emit(makeElement('button'), 'bad good'), true);
+  assert.equal(ran, true);
+  assert.match(warnings[0], /effect failed/);
+});
+
+test('reduced motion skips effects and only nods opacity', () => {
+  const { sfx, body } = makeEnv({ reduced: true });
+  let called = false;
+  sfx.register('dot', () => { called = true; });
+  const el = makeElement('button');
+  assert.equal(sfx.emit(el, 'dot'), true);
+  assert.equal(called, false);
+  assert.equal(body.children.length, 0);
+  assert.equal(el.animations.length, 1);
+  assert.equal(el.animations[0].keyframes[1].opacity, 0.6);
+});
+
+test('delegated click uses pointer, keyboard uses center, disabled is ignored', () => {
+  const { sfx, listeners } = makeEnv();
+  const origins = [];
+  sfx.register('dot', (fx) => origins.push([fx.x, fx.y]));
+
+  const el = makeElement('button');
+  el.setAttribute('data-sfx', 'dot');
+  listeners.click({ target: el, detail: 1, clientX: 5, clientY: 7 });
+  listeners.click({ target: el, detail: 0, clientX: 0, clientY: 0 });
+  assert.deepEqual(origins, [[5, 7], [60, 40]]);
+
+  el.disabled = true;
+  listeners.click({ target: el, detail: 1, clientX: 1, clientY: 1 });
+  el.disabled = false;
+  el.setAttribute('aria-disabled', 'true');
+  listeners.click({ target: el, detail: 1, clientX: 1, clientY: 1 });
+  listeners.click({ target: makeElement('div'), detail: 1, clientX: 1, clientY: 1 });
+  assert.equal(origins.length, 2);
+});
+
+test('memphis pack registers and runs every effect', () => {
+  const { sfx, runFrames, warnings, loadMemphis } = makeEnv();
+  loadMemphis();
+  for (const name of MEMPHIS_EFFECTS) {
+    assert.equal(sfx.has(name), true, name);
+    assert.equal(sfx.emit(makeElement('button'), name), true, name);
+  }
+  assert.ok(sfx.stats().particles > 0);
+  runFrames(200);
+  assert.equal(sfx.stats().particles, 0);
+  assert.deepEqual(warnings, []);
+});

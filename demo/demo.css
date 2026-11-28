@@ -1,0 +1,74 @@
+:root {
+  --paper: #FFF9EE;
+  --ink: #1B1033;
+  --muted: #4A3F63;
+  --pink: #FF2E93;
+  --lime: #B6FF1A;
+  --cyan: #00E1FF;
+  --yellow: #FFE70F;
+  --purple: #7B2CFF;
+  --orange: #FF7A1A;
+  --focus: #FFC94D;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  background-image: radial-gradient(var(--muted) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font: 16px/1.5 ui-rounded, "Avenir Next", system-ui, sans-serif;
+}
+
+main { max-width: 880px; margin: 0 auto; padding: 48px 16px 80px; }
+
+h1 { font-size: clamp(2.6rem, 9vw, 5rem); line-height: 1; margin: 8px 0 16px; letter-spacing: -0.03em; }
+h1 span { color: var(--pink); }
+h2 { font-size: 1.3rem; margin: 48px 0 16px; }
+
+.tag {
+  display: inline-block; margin: 0; padding: 2px 10px;
+  background: var(--yellow); border: 2px solid var(--ink); font-weight: 700; font-size: 0.85rem;
+}
+.lede { max-width: 60ch; font-size: 1.1rem; color: var(--muted); }
+.note { color: var(--muted); max-width: 64ch; }
+
+code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9em; }
+pre {
+  overflow-x: auto; margin: 0; padding: 16px;
+  background: var(--ink); color: var(--paper);
+  border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--purple);
+}
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+
+button {
+  padding: 18px 16px; font: inherit; font-weight: 800; font-size: 1.05rem;
+  color: var(--ink); background: #fff;
+  border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+  cursor: pointer; transition: transform 80ms, box-shadow 80ms;
+}
+button:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+button:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
+button:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+button:disabled, button[aria-disabled="true"] {
+  cursor: not-allowed; opacity: 0.5; transform: none; box-shadow: 5px 5px 0 var(--ink);
+}
+
+.pink { background: var(--pink); }
+.lime { background: var(--lime); }
+.cyan { background: var(--cyan); }
+.yellow { background: var(--yellow); }
+.orange { background: var(--orange); }
+.purple { background: var(--purple); color: #fff; }
+.mono {
+  background: var(--ink); color: var(--paper);
+  --sfx-1: #1B1033; --sfx-2: #FFF9EE; --sfx-3: #1B1033; --sfx-4: #FFF9EE; --sfx-5: #4A3F63; --sfx-6: #FFF9EE;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+  button:hover, button:active { transform: none; }
+}

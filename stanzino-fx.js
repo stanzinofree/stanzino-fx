@@ -1,0 +1,223 @@
+/*! stanzino-fx — playful UI effects, zero dependencies — MIT */
+(function (root) {
+  'use strict';
+  if (root.sfx) return;
+
+  var MAX_PARTICLES = 400;
+  var MAX_STEP = 0.05; // seconds; clamps big frame gaps (tab switch)
+  var PALETTE_SIZE = 6;
+  var FALLBACK_COLORS = ['#FF2E93', '#B6FF1A', '#00E1FF', '#FFE70F', '#7B2CFF', '#FF7A1A'];
+
+  var registry = Object.create(null);
+  var particles = [];
+  var canvas = null;
+  var context = null;
+  var frameId = 0;
+  var lastTime = 0;
+  var pixelRatio = 1;
+
+  var SHAPES = {
+    rect: function (c, p) { c.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); },
+    strip: function (c, p) { c.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2); },
+    circle: function (c, p) { c.beginPath(); c.arc(0, 0, p.size / 2, 0, Math.PI * 2); c.fill(); },
+    tri: function (c, p) {
+      var h = p.size / 2;
+      c.beginPath(); c.moveTo(0, -h); c.lineTo(h, h); c.lineTo(-h, h); c.closePath(); c.fill();
+    },
+    ring: function (c, p) {
+      c.lineWidth = Math.max(1, p.lineWidth || p.size / 8);
+      c.beginPath(); c.arc(0, 0, p.size / 2, 0, Math.PI * 2); c.stroke();
+    }
+  };
+
+  function reducedMotion() {
+    return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function readColors(el) {
+    var style = root.getComputedStyle ? root.getComputedStyle(el) : null;
+    var colors = [];
+    for (var i = 1; i <= PALETTE_SIZE; i++) {
+      var value = style ? String(style.getPropertyValue('--sfx-' + i) || '').trim() : '';
+      colors.push(value || FALLBACK_COLORS[i - 1]);
+    }
+    return colors;
+  }
+
+  function centerOf(el) {
+    var r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  function resize() {
+    pixelRatio = root.devicePixelRatio || 1;
+    canvas.width = Math.round(root.innerWidth * pixelRatio);
+    canvas.height = Math.round(root.innerHeight * pixelRatio);
+  }
+
+  function ensureCanvas() {
+    if (canvas) return;
+    canvas = root.document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    // CSSOM writes are allowed under a strict CSP; style="" attributes are not.
+    var s = canvas.style;
+    s.position = 'fixed';
+    s.left = '0';
+    s.top = '0';
+    s.width = '100%';
+    s.height = '100%';
+    s.pointerEvents = 'none';
+    s.zIndex = '2147483647';
+    root.document.body.appendChild(canvas);
+    context = canvas.getContext('2d');
+    resize();
+    root.addEventListener('resize', resize);
+  }
+
+  function removeCanvas() {
+    root.removeEventListener('resize', resize);
+    if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+    canvas = null;
+    context = null;
+  }
+
+  function withDefaults(p) {
+    var defaults = {
+      x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, drag: 0,
+      size: 6, grow: 0, rotation: 0, spin: 0,
+      ttl: 1, age: 0, color: FALLBACK_COLORS[0], shape: 'rect', fade: true, draw: null
+    };
+    for (var key in p) defaults[key] = p[key];
+    return defaults;
+  }
+
+  function spawn(p) {
+    if (particles.length >= MAX_PARTICLES) return false;
+    particles.push(withDefaults(p));
+    ensureCanvas();
+    if (!frameId) {
+      lastTime = 0;
+      frameId = root.requestAnimationFrame(tick);
+    }
+    return true;
+  }
+
+  function update(dt) {
+    var kept = 0;
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      p.age += dt;
+      if (p.age >= p.ttl) continue;
+      var damping = Math.max(0, 1 - p.drag * dt);
+      p.vx = (p.vx + p.ax * dt) * damping;
+      p.vy = (p.vy + p.ay * dt) * damping;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rotation += p.spin * dt;
+      p.size = Math.max(0, p.size + p.grow * dt);
+      particles[kept++] = p;
+    }
+    particles.length = kept;
+  }
+
+  function draw() {
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    context.clearRect(0, 0, root.innerWidth, root.innerHeight);
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      context.save();
+      context.globalAlpha = p.fade ? 1 - p.age / p.ttl : 1;
+      context.translate(p.x, p.y);
+      context.rotate(p.rotation);
+      context.fillStyle = p.color;
+      context.strokeStyle = p.color;
+      (p.draw || SHAPES[p.shape] || SHAPES.rect)(context, p);
+      context.restore();
+    }
+  }
+
+  function tick(time) {
+    var dt = lastTime ? Math.min((time - lastTime) / 1000, MAX_STEP) : 1 / 60;
+    lastTime = time;
+    update(dt);
+    if (particles.length) {
+      draw();
+      frameId = root.requestAnimationFrame(tick);
+    } else {
+      frameId = 0;
+      removeCanvas();
+    }
+  }
+
+  function animateElement(el, keyframes, options) {
+    return typeof el.animate === 'function' ? el.animate(keyframes, options) : null;
+  }
+
+  function random(min, max) { return min + Math.random() * (max - min); }
+  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+
+  function makeApi(el, origin) {
+    return {
+      el: el,
+      x: origin.x,
+      y: origin.y,
+      colors: readColors(el),
+      spawn: spawn,
+      animate: function (keyframes, options) { return animateElement(el, keyframes, options); },
+      random: random,
+      pick: pick
+    };
+  }
+
+  function emit(el, names, point) {
+    if (!el) return false;
+    var effects = String(names || '').split(/\s+/).filter(Boolean).map(function (name) {
+      if (!registry[name]) root.console && root.console.warn('[sfx] unknown effect: ' + name);
+      return registry[name];
+    }).filter(Boolean);
+    if (!effects.length) return false;
+
+    if (reducedMotion()) {
+      animateElement(el, [{ opacity: 1 }, { opacity: 0.6 }, { opacity: 1 }], { duration: 200 });
+      return true;
+    }
+
+    var origin = point && typeof point.x === 'number' ? point : centerOf(el);
+    effects.forEach(function (effect) {
+      try {
+        effect(makeApi(el, origin));
+      } catch (error) {
+        root.console && root.console.error('[sfx] effect failed', error);
+      }
+    });
+    return true;
+  }
+
+  function register(name, fn) {
+    if (typeof name !== 'string' || !name) throw new TypeError('sfx.register: name must be a non-empty string');
+    if (typeof fn !== 'function') throw new TypeError('sfx.register: effect must be a function');
+    registry[name] = fn;
+  }
+
+  function isDisabled(el) {
+    return el.disabled === true || el.getAttribute('aria-disabled') === 'true';
+  }
+
+  function onClick(event) {
+    var target = event.target && event.target.closest ? event.target.closest('[data-sfx]') : null;
+    if (!target || isDisabled(target)) return;
+    // detail === 0 means keyboard activation: no pointer, burst from the element center.
+    var point = event.detail === 0 ? null : { x: event.clientX, y: event.clientY };
+    emit(target, target.getAttribute('data-sfx'), point);
+  }
+
+  if (root.document) root.document.addEventListener('click', onClick);
+
+  root.sfx = {
+    version: '0.1.0',
+    emit: emit,
+    register: register,
+    has: function (name) { return !!registry[name]; },
+    stats: function () { return { particles: particles.length, canvas: !!canvas }; }
+  };
+})(globalThis);

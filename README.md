@@ -10,9 +10,17 @@ Playful UI effects (confetti, zigzag, pop, stamp, sun-burst) for clicks and acti
 
 ```js
 sfx.emit(element, 'confetti pop');          // programmatic, space-separated names
-sfx.register('my-effect', function (fx) {   // fx: el, x, y, colors, spawn, animate, random, pick
+sfx.register('my-effect', function (fx) {   // fx: el, x, y, colors, spawn, animate, random, pick, tone
   fx.spawn({ x: fx.x, y: fx.y, vy: -200, ay: 600, ttl: 1, color: fx.pick(fx.colors) });
 });
+```
+
+Optional 8-bit sounds, synthesized with Web Audio (no audio files), **off by default**:
+
+```js
+sfx.sound(true, 0.5);   // on, volume 0..1
+sfx.sound(false);       // off
+// in an effect: fx.tone([{ freq: 440, to: 880, at: 0, duration: 0.1, wave: 'square', volume: 0.12 }])
 ```
 
 Theme with `--sfx-1` … `--sfx-6` on the element or any ancestor.

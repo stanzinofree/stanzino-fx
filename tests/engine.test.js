@@ -31,7 +31,7 @@ function fake2d() {
   return new Proxy({}, { get: (target, key) => (key in target ? target[key] : () => {}) });
 }
 
-function makeEnv({ reduced = false, cssColors = {} } = {}) {
+function makeEnv({ reduced = false, cssColors = {}, withAudio = true } = {}) {
   const frames = [];
   const listeners = {};
   const warnings = [];
@@ -56,6 +56,18 @@ function makeEnv({ reduced = false, cssColors = {} } = {}) {
     addEventListener() {},
     removeEventListener() {}
   };
+  const audio = { created: 0, oscillators: [], gains: [] };
+  if (withAudio) {
+    sandbox.AudioContext = function () {
+      audio.created++;
+      const param = () => ({ calls: [], setValueAtTime(v, t) { this.calls.push(['set', v, t]); }, exponentialRampToValueAtTime(v, t) { this.calls.push(['ramp', v, t]); } });
+      return {
+        state: 'running', currentTime: 10, destination: {},
+        createOscillator() { const o = { frequency: param(), connect() {}, start(t) { o.started = t; }, stop(t) { o.stopped = t; } }; audio.oscillators.push(o); return o; },
+        createGain() { const g = { gain: param(), connect() {} }; audio.gains.push(g); return g; }
+      };
+    };
+  }
   vm.createContext(sandbox);
   vm.runInContext(ENGINE, sandbox);
 
@@ -67,7 +79,7 @@ function makeEnv({ reduced = false, cssColors = {} } = {}) {
     }
   }
   function loadMemphis() { vm.runInContext(MEMPHIS, sandbox); }
-  return { sfx: sandbox.sfx, body, listeners, warnings, runFrames, loadMemphis };
+  return { sfx: sandbox.sfx, body, listeners, warnings, runFrames, loadMemphis, audio };
 }
 
 test('register validates its arguments', () => {
@@ -176,4 +188,42 @@ test('memphis pack registers and runs every effect', () => {
   runFrames(200);
   assert.equal(sfx.stats().particles, 0);
   assert.deepEqual(warnings, []);
+});
+
+test('sound is off by default and creates no AudioContext', () => {
+  const { sfx, audio, loadMemphis } = makeEnv();
+  loadMemphis();
+  assert.equal(sfx.sound(), false);
+  sfx.emit(makeElement('button'), 'confetti pop stamp');
+  assert.equal(audio.created, 0);
+});
+
+test('sound on plays scheduled tones with master volume', () => {
+  const { sfx, audio } = makeEnv();
+  let played;
+  sfx.register('beep', (fx) => {
+    played = fx.tone([{ freq: 440, duration: 0.1, volume: 0.2 }, { freq: 880, to: 440, at: 0.1, duration: 0.2 }]);
+  });
+  assert.equal(sfx.sound(true, 0.5), true);
+  sfx.emit(makeElement('button'), 'beep');
+  assert.equal(played, true);
+  assert.equal(audio.created, 1);
+  assert.equal(audio.oscillators.length, 2);
+  assert.deepEqual(audio.gains[0].gain.calls[0], ['set', 0.1, 10]);
+  assert.equal(audio.oscillators[1].started, 10.1);
+  assert.deepEqual(audio.oscillators[1].frequency.calls[1], ['ramp', 440, 10.1 + 0.2]);
+
+  sfx.sound(false);
+  sfx.emit(makeElement('button'), 'beep');
+  assert.equal(played, false);
+  assert.equal(audio.oscillators.length, 2);
+});
+
+test('tone is a silent no-op without Web Audio', () => {
+  const { sfx } = makeEnv({ withAudio: false });
+  let played;
+  sfx.register('beep', (fx) => { played = fx.tone([{ freq: 440 }]); });
+  sfx.sound(true);
+  assert.equal(sfx.emit(makeElement('button'), 'beep'), true);
+  assert.equal(played, false);
 });

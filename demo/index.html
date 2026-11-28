@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="demo.css">
   <script defer src="../stanzino-fx.js"></script>
   <script defer src="../packs/memphis.js"></script>
+  <script defer src="demo.js"></script>
 </head>
 <body>
   <main>
@@ -19,6 +20,7 @@
 
     <section aria-labelledby="memphis-title">
       <h2 id="memphis-title">Pack Memphis</h2>
+      <p><button type="button" class="toggle" id="sound-toggle" aria-pressed="false">Suoni 8-bit: spenti</button></p>
       <div class="grid">
         <button type="button" class="pink" data-sfx="confetti">confetti</button>
         <button type="button" class="lime" data-sfx="zigzag">zigzag</button>
@@ -46,6 +48,7 @@
 &lt;button data-sfx="confetti"&gt;Salva&lt;/button&gt;
 
 sfx.emit(element, 'confetti');
+sfx.sound(true, 0.5);   // suoni sintetizzati, spenti di default; volume 0..1
 sfx.register('mio-effetto', function (fx) { fx.spawn({ x: fx.x, y: fx.y }); });
 
 .mio-tema { --sfx-1: #1B1033; --sfx-2: #FF2E93; }</code></pre>

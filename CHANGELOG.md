@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 — 2026-11-28
+
+- Pixel font: I and 1 span the full cell width, so words like PIXEL no longer look split.
+
 ## 0.4.0 — 2026-11-28
 
 - Built-in 5×7 pixel font: `fx.text(x, y, text, options)` spawns a label drawn cell by cell on the canvas, identical on every OS, no font file, CSP-safe. 60 glyphs (A–Z, 0–9, punctuation), lowercase maps to uppercase. `sfx.glyphs` lists them.

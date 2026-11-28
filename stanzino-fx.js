@@ -391,10 +391,64 @@
     emit(el, names, controlPoint(el, detail), detail);
   }
 
+  // Script-driven state: data-sfx-complete fires when a progress reaches its max,
+  // data-sfx-show when an element appears (hidden removed, open set, popover shown).
+  var completed = typeof WeakMap === 'function' ? new WeakMap() : null;
+
+  function progressRatio(el) {
+    var aria = el.hasAttribute('aria-valuenow');
+    var value = parseFloat(el.getAttribute(aria ? 'aria-valuenow' : 'value'));
+    var max = parseFloat(el.getAttribute(aria ? 'aria-valuemax' : 'max'));
+    if (isNaN(max)) max = aria ? 100 : 1; // ARIA defaults to 100, <progress> to 1
+    return isNaN(value) || max <= 0 ? 0 : value / max;
+  }
+
+  function onProgress(el) {
+    var done = progressRatio(el) >= 1;
+    var already = completed.get(el) === true;
+    completed.set(el, done);
+    if (!done || already) return;
+    var r = el.getBoundingClientRect();
+    var point = { x: r.right - Math.min(12, r.width / 2), y: r.top + r.height / 2 };
+    emit(el, el.getAttribute('data-sfx-complete'), point, { value: 1 });
+  }
+
+  function becameVisible(record) {
+    var el = record.target;
+    if (record.attributeName === 'hidden') return record.oldValue !== null && !el.hasAttribute('hidden');
+    return record.oldValue === null && el.hasAttribute('open');
+  }
+
+  function onMutations(records) {
+    records.forEach(function (record) {
+      var el = record.target;
+      var name = record.attributeName;
+      if (name === 'value' || name === 'aria-valuenow') {
+        if (el.hasAttribute('data-sfx-complete') && completed) onProgress(el);
+      } else if (el.hasAttribute('data-sfx-show') && becameVisible(record)) {
+        emit(el, el.getAttribute('data-sfx-show'), null, { value: true });
+      }
+    });
+  }
+
+  // Popovers open without an attribute change; their toggle event does not bubble.
+  function onPopoverToggle(event) {
+    var el = event.target;
+    if (!el || !el.hasAttribute || !el.hasAttribute('popover') || event.newState !== 'open') return;
+    if (el.hasAttribute('data-sfx-show')) emit(el, el.getAttribute('data-sfx-show'), null, { value: true });
+  }
+
   if (root.document) {
     root.document.addEventListener('click', onClick);
     root.document.addEventListener('input', onInput);
     root.document.addEventListener('change', onChange);
+    root.document.addEventListener('toggle', onPopoverToggle, true);
+    if (typeof root.MutationObserver === 'function' && root.document.documentElement) {
+      new root.MutationObserver(onMutations).observe(root.document.documentElement, {
+        subtree: true, attributes: true, attributeOldValue: true,
+        attributeFilter: ['value', 'aria-valuenow', 'hidden', 'open']
+      });
+    }
   }
 
   root.sfx = {

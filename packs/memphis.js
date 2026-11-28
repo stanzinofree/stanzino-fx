@@ -81,6 +81,23 @@
     inkStroke(c, p, Math.max(5, p.size / 6));
   }
 
+  function drawStar(c, p) {
+    var outer = p.size / 2;
+    var inner = outer * 0.45;
+    c.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var r = i % 2 ? inner : outer;
+      var a = -Math.PI / 2 + i * Math.PI / 5;
+      c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r);
+    }
+    c.closePath();
+    c.fill();
+    c.lineWidth = 2;
+    c.lineJoin = 'round';
+    c.strokeStyle = INK;
+    c.stroke();
+  }
+
   sfx.register('confetti', function (fx) {
     fx.tone([{ freq: 523, duration: 0.07, wave: 'triangle' }, { freq: 659, at: 0.06, duration: 0.07, wave: 'triangle' }, { freq: 784, at: 0.12, duration: 0.12, wave: 'triangle' }]);
     fx.animate([
@@ -327,5 +344,59 @@
       return { x: fx.x, y: fx.y, vx: Math.cos(angle) * 200, vy: Math.sin(angle) * 200, drag: 6,
         size: 7, shape: 'circle', ttl: 0.35, color: fx.colors[i % fx.colors.length], outline: INK };
     });
+  });
+  // Progress (data-sfx-complete): ribbons stream from the end of the bar.
+  sfx.register('finish', function (fx) {
+    fx.tone([523, 659, 784, 1047].map(function (freq, i) {
+      return { freq: freq, at: i * 0.06, duration: i === 3 ? 0.2 : 0.06, wave: 'triangle', volume: 0.08 };
+    }));
+    fx.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(1.4)' }, { transform: 'scaleY(1)' }], { duration: 300, easing: 'ease-out' });
+    fx.spawn({ x: fx.x, y: fx.y, size: 16, grow: 160, shape: 'ring', lineWidth: 5, ttl: 0.4, color: fx.colors[1], outline: INK });
+    for (var i = 0; i < 24; i++) {
+      var angle = -Math.PI / 2 + fx.random(-1.2, 1.2);
+      var speed = fx.random(260, 560);
+      fx.spawn({
+        x: fx.x, y: fx.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, ay: 900, drag: 1.5,
+        size: fx.random(10, 15), shape: 'strip', rotation: angle, spin: fx.random(-6, 6), flip: fx.random(8, 14),
+        ttl: fx.random(0.9, 1.3), color: fx.pick(fx.colors), outline: INK
+      });
+    }
+  });
+
+  // Rating (data-sfx-change on star radios): more stars for a higher value, a full burst at the top.
+  sfx.register('star', function (fx) {
+    var rating = Math.max(1, Math.min(5, parseInt(fx.el.value, 10) || 1));
+    var notes = [523, 587, 659, 784, 1047].slice(0, rating);
+    fx.tone(notes.map(function (freq, i) { return { freq: freq, at: i * 0.05, duration: 0.07, wave: 'triangle', volume: 0.07 }; }));
+    fx.animate([{ transform: 'scale(1) rotate(0deg)' }, { transform: 'scale(1.35) rotate(-12deg)' }, { transform: 'scale(1) rotate(0deg)' }], { duration: 300, easing: 'ease-out' });
+    var count = rating * 3 + (rating === 5 ? 8 : 0);
+    burst(fx, count, function (angle) {
+      var speed = fx.random(160, 260 + rating * 40);
+      return {
+        x: fx.x, y: fx.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, ay: 300, drag: 3,
+        size: fx.random(12, 18), rotation: fx.random(0, TAU), spin: fx.random(-4, 4),
+        ttl: fx.random(0.6, 0.9), color: fx.pick([fx.colors[3], fx.colors[0], fx.colors[5]]), draw: drawStar
+      };
+    });
+  });
+
+  // Toast, tooltip, dialog (data-sfx-show): the element bounces in with a few sparkles.
+  sfx.register('arrive', function (fx) {
+    var rect = fx.el.getBoundingClientRect();
+    fx.tone([{ freq: 880, duration: 0.05, wave: 'triangle', volume: 0.06 }, { freq: 1175, at: 0.05, duration: 0.07, wave: 'triangle', volume: 0.06 }]);
+    fx.animate([
+      { transform: 'translateY(12px) scale(0.96)', opacity: 0 },
+      { transform: 'translateY(-4px) scale(1.02)', opacity: 1, offset: 0.6 },
+      { transform: 'translateY(0) scale(1)', opacity: 1 }
+    ], { duration: 320, easing: 'ease-out' });
+    var count = Math.max(4, Math.min(10, Math.round(rect.width / 40)));
+    for (var i = 0; i < count; i++) {
+      fx.spawn({
+        x: rect.left + rect.width * (i + 0.5) / count, y: rect.top,
+        vx: fx.random(-40, 40), vy: fx.random(-200, -90), ay: 500,
+        size: fx.random(7, 10), shape: fx.pick(['circle', 'tri', 'rect']), spin: fx.random(-8, 8),
+        ttl: 0.55, color: fx.colors[i % fx.colors.length], outline: INK
+      });
+    }
   });
 })(globalThis);

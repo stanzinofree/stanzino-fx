@@ -4,3 +4,4 @@ tests/
 .hallmark/
 BRIEF.md
 CLAUDE.md
+.venv/

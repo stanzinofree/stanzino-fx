@@ -225,4 +225,46 @@
       });
     }
   });
+  // Slider, while dragging (data-sfx-input): sparks trail the thumb, pitch follows the value.
+  sfx.register('slide', function (fx) {
+    var ratio = typeof fx.value === 'number' ? fx.value : 0.5;
+    var behind = fx.speed < 0 ? 1 : -1;
+    var color = fx.colors[Math.min(fx.colors.length - 1, Math.floor(ratio * fx.colors.length))];
+    fx.tone([{ freq: 300 + ratio * 900, duration: 0.03, volume: 0.04 }]);
+    for (var i = 0; i < 4; i++) {
+      fx.spawn({
+        x: fx.x, y: fx.y, vx: behind * fx.random(60, 180), vy: fx.random(-170, -40), ay: 700,
+        size: fx.random(6, 10), shape: fx.pick(['tri', 'rect', 'circle']), spin: fx.random(-10, 10),
+        ttl: 0.45, color: color, outline: INK
+      });
+    }
+  });
+
+  // Slider, on release (data-sfx-change): a fling bursts along the motion, a still release settles.
+  sfx.register('fling', function (fx) {
+    var speed = Math.abs(fx.speed);
+    if (speed < 1.5) {
+      fx.tone([{ freq: 520, duration: 0.05, wave: 'triangle', volume: 0.06 }]);
+      fx.spawn({ x: fx.x, y: fx.y, size: 10, grow: 140, shape: 'ring', lineWidth: 4, ttl: 0.3, color: fx.colors[2], outline: INK });
+      return;
+    }
+    var ahead = fx.speed > 0 ? 1 : -1;
+    var power = Math.min(2, speed / 4);
+    fx.tone([{ freq: 400, to: 400 + 800 * power, duration: 0.18, volume: 0.08 }]);
+    fx.animate([
+      { transform: 'translateX(0)' },
+      { transform: 'translateX(' + ahead * 6 + 'px)' },
+      { transform: 'translateX(0)' }
+    ], { duration: 260, easing: 'ease-out' });
+    var count = Math.min(30, Math.round(10 + speed * 3));
+    for (var i = 0; i < count; i++) {
+      fx.spawn({
+        x: fx.x, y: fx.y,
+        vx: ahead * fx.random(300, 650) * (0.6 + power / 2), vy: fx.random(-260, 200), ay: 600, drag: 2.5,
+        size: fx.random(10, 16), shape: fx.pick(['strip', 'strip', 'tri']), rotation: fx.random(-0.4, 0.4),
+        spin: fx.random(-6, 6), flip: fx.random(8, 14), ttl: fx.random(0.6, 0.9),
+        color: fx.pick(fx.colors), outline: INK
+      });
+    }
+  });
 })(globalThis);

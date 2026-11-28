@@ -16,8 +16,8 @@
 body {
   margin: 0;
   background: var(--paper);
-  background-image: radial-gradient(var(--muted) 1px, transparent 1px);
-  background-size: 22px 22px;
+  /* Memphis confetti tile, same as the stanzinofree.net "normale" view. */
+  background-image: url("bg.svg");
   color: var(--ink);
   font: 16px/1.5 ui-rounded, "Avenir Next", system-ui, sans-serif;
 }

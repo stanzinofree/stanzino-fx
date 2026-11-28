@@ -1,6 +1,6 @@
 # stanzino-fx
 
-Playful UI effects (confetti, zigzag, pop, stamp, sun-burst, undo, close, delete, slide, fling) for clicks and actions. One vanilla file, no build, no dependencies, works under a strict CSP (`script-src 'self'; style-src 'self'`).
+Playful UI effects (confetti, zigzag, pop, stamp, sun-burst, undo, close, delete, slide, fling, check, toggle, pick) for clicks and actions. One vanilla file, no build, no dependencies, works under a strict CSP (`script-src 'self'; style-src 'self'`).
 
 ```html
 <script defer src="stanzino-fx.js"></script>
@@ -27,7 +27,9 @@ Native controls keep their own markup and accessibility; attach effects per even
 
 ```html
 <input type="range" data-sfx-input="slide" data-sfx-change="fling">
-<input type="checkbox" data-sfx-change="pop">
+<input type="checkbox" data-sfx-change="check">
+<input type="checkbox" role="switch" data-sfx-change="toggle">
+<input type="radio" name="plan" data-sfx-change="pick">
 ```
 
 - `data-sfx` fires on click, `data-sfx-input` while the value changes (60 ms throttle on ranges), `data-sfx-change` on commit (a range commits on release).

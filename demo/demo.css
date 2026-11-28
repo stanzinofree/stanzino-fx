@@ -153,6 +153,27 @@ input[type="range"]::-moz-range-thumb {
   border: 3px solid var(--ink); border-radius: 50%; background: var(--sfx-4); box-shadow: 3px 3px 0 var(--ink);
 }
 
+/* Checkbox, switch, radio: native inputs restyled, still native underneath */
+.options { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin-top: 40px; }
+.option { display: inline-flex; align-items: center; gap: 12px; font-weight: 700; cursor: pointer; }
+.option-group { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 0; padding: 0; border: 0; }
+.option-group legend { float: left; margin-right: 8px; font-weight: 700; color: var(--muted); }
+.check, .switch, .radio {
+  -webkit-appearance: none; appearance: none; margin: 0; flex: none; cursor: pointer;
+  border: 3px solid var(--ink); background-color: var(--card); box-shadow: 3px 3px 0 var(--ink);
+}
+.check { width: 28px; height: 28px; border-radius: 6px; }
+.check:checked { background: var(--sfx-2) url("check.svg") center / 22px no-repeat; }
+.switch {
+  width: 60px; height: 32px; border-radius: var(--radius-pill);
+  background-image: radial-gradient(circle, var(--ink) 9px, transparent 10px);
+  background-size: 26px 26px; background-repeat: no-repeat; background-position: 0 center;
+  transition: background-position 160ms ease-out, background-color 160ms;
+}
+.switch:checked { background-color: var(--sfx-3); background-position: 100% center; }
+.radio { width: 26px; height: 26px; border-radius: 50%; }
+.radio:checked { background-image: radial-gradient(circle, var(--ink) 6px, var(--sfx-5) 7px); }
+
 pre {
   overflow-x: auto; margin: 0; padding: 20px;
   font: 500 14px/1.6 var(--mono); color: var(--on-dark); background: var(--ink);
@@ -167,6 +188,6 @@ a:focus-visible, .text-link:focus-visible, button:focus-visible, input:focus-vis
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .button, .chip, .fx { transition: none; }
+  .button, .chip, .fx, .switch { transition: none; }
   .button:hover, .chip:hover, .fx:hover, .button:active, .chip:active, .fx:active { transform: none; }
 }

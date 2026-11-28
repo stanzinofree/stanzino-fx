@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const ROOT = path.join(__dirname, '..');
 const ENGINE = fs.readFileSync(path.join(ROOT, 'stanzino-fx.js'), 'utf8');
 const MEMPHIS = fs.readFileSync(path.join(ROOT, 'packs/memphis.js'), 'utf8');
-const MEMPHIS_EFFECTS = ['confetti', 'zigzag', 'pop', 'stamp', 'sun-burst', 'undo', 'close', 'delete', 'slide', 'fling'];
+const MEMPHIS_EFFECTS = ['confetti', 'zigzag', 'pop', 'stamp', 'sun-burst', 'undo', 'close', 'delete', 'slide', 'fling', 'check', 'toggle', 'pick'];
 
 function makeElement(tag) {
   return {
@@ -384,4 +384,20 @@ test('a keyboard step after a fling does not inherit the old speed', () => {
   listeners.input({ target: el, timeStamp: 3000 });
   listeners.change({ target: el, timeStamp: 3000 });
   assert.ok(Math.abs(speeds[0]) < 0.1, `keyboard step is slow, got ${speeds[0]}`);
+});
+
+test('memphis check and toggle react to the new state', () => {
+  const { sfx, loadMemphis } = makeEnv();
+  loadMemphis();
+  sfx.emit(makeElement('input'), 'check', null, { value: true });
+  const checked = sfx.stats().particles;
+  const { sfx: sfx2, loadMemphis: load2 } = makeEnv();
+  load2();
+  sfx2.emit(makeElement('input'), 'check', null, { value: false });
+  assert.ok(checked > sfx2.stats().particles, 'checking celebrates more than unchecking');
+
+  const { sfx: sfx3, loadMemphis: load3 } = makeEnv();
+  load3();
+  sfx3.emit(makeElement('input'), 'toggle', null, { value: false });
+  assert.equal(sfx3.stats().particles, 1, 'switching off: a single collapsing ring');
 });

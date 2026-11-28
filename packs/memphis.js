@@ -8,6 +8,9 @@
   }
 
   var TAU = Math.PI * 2;
+  // Memphis draws every shape with a dark ink line; it also keeps the
+  // particles readable over busy, confetti-like backgrounds.
+  var INK = '#1B1033';
 
   function burst(fx, count, build) {
     for (var i = 0; i < count; i++) {
@@ -16,18 +19,33 @@
     }
   }
 
-  function drawZigzag(c, p) {
-    var step = p.size / 2;
-    c.lineWidth = Math.max(2, p.size / 5);
-    c.lineJoin = 'miter';
-    c.beginPath();
-    c.moveTo(-p.size * 1.5, 0);
-    for (var i = 1; i <= 6; i++) c.lineTo(-p.size * 1.5 + i * step, i % 2 ? -step / 2 : step / 2);
+  // Stroke twice: a wide ink line, then the colour on top.
+  function inkStroke(c, p, width) {
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.lineWidth = width + 4;
+    c.strokeStyle = INK;
+    c.stroke();
+    c.lineWidth = width;
+    c.strokeStyle = p.color;
     c.stroke();
   }
 
+  function drawZigzag(c, p) {
+    var step = p.size / 2;
+    c.beginPath();
+    c.moveTo(-p.size * 1.5, 0);
+    for (var i = 1; i <= 6; i++) c.lineTo(-p.size * 1.5 + i * step, i % 2 ? -step / 2 : step / 2);
+    inkStroke(c, p, Math.max(3, p.size / 4));
+  }
+
   function drawRay(c, p) {
-    c.fillRect(p.size, -p.size / 6, p.size * 3, p.size / 3);
+    c.beginPath();
+    c.rect(p.size * 1.2, -p.size / 5, p.size * 3, p.size / 2.5);
+    c.fill();
+    c.lineWidth = 2;
+    c.strokeStyle = INK;
+    c.stroke();
   }
 
   sfx.register('confetti', function (fx) {
@@ -37,16 +55,18 @@
       { transform: 'scale(1.1, 0.9)' },
       { transform: 'scale(1)' }
     ], { duration: 260, easing: 'ease-out' });
-    for (var i = 0; i < 48; i++) {
+    for (var i = 0; i < 36; i++) {
       var angle = -Math.PI / 2 + fx.random(-0.9, 0.9);
-      var speed = fx.random(320, 720);
+      var speed = fx.random(360, 760);
+      var shape = fx.pick(['strip', 'strip', 'rect', 'tri', 'circle']);
       fx.spawn({
         x: fx.x, y: fx.y,
         vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
         ay: 1100, drag: 1.6,
-        size: fx.random(6, 11), shape: fx.pick(['strip', 'rect', 'tri', 'circle']),
-        rotation: fx.random(0, TAU), spin: fx.random(-12, 12),
-        ttl: fx.random(1.1, 1.7), color: fx.pick(fx.colors)
+        size: fx.random(10, 16), shape: shape,
+        rotation: fx.random(0, TAU), spin: fx.random(-8, 8),
+        flip: shape === 'circle' ? 0 : fx.random(8, 16),
+        ttl: fx.random(1.3, 1.9), color: fx.pick(fx.colors), outline: INK
       });
     }
   });
@@ -56,9 +76,9 @@
     burst(fx, 8, function (angle, i) {
       return {
         x: fx.x, y: fx.y,
-        vx: Math.cos(angle) * 260, vy: Math.sin(angle) * 260,
-        drag: 3, size: 12, rotation: angle, spin: fx.random(-2, 2),
-        ttl: 0.7, color: fx.colors[i % fx.colors.length], draw: drawZigzag
+        vx: Math.cos(angle) * 300, vy: Math.sin(angle) * 300,
+        drag: 3, size: 16, rotation: angle, spin: fx.random(-2, 2),
+        ttl: 0.8, color: fx.colors[i % fx.colors.length], draw: drawZigzag
       };
     });
   });
@@ -71,13 +91,13 @@
       { transform: 'scale(0.96)' },
       { transform: 'scale(1)' }
     ], { duration: 320, easing: 'ease-out' });
-    fx.spawn({ x: fx.x, y: fx.y, size: 10, grow: 220, shape: 'ring', lineWidth: 4, ttl: 0.4, color: fx.colors[0] });
+    fx.spawn({ x: fx.x, y: fx.y, size: 12, grow: 260, shape: 'ring', lineWidth: 6, ttl: 0.45, color: fx.colors[0], outline: INK });
     burst(fx, 12, function (angle, i) {
       return {
         x: fx.x, y: fx.y,
-        vx: Math.cos(angle) * 340, vy: Math.sin(angle) * 340,
-        drag: 4, size: 7, grow: -10, shape: 'circle',
-        ttl: 0.5, color: fx.colors[(i % (fx.colors.length - 1)) + 1]
+        vx: Math.cos(angle) * 380, vy: Math.sin(angle) * 380,
+        drag: 4, size: 12, shape: 'circle',
+        ttl: 0.6, color: fx.colors[(i % (fx.colors.length - 1)) + 1], outline: INK
       };
     });
   });
@@ -89,28 +109,29 @@
       { transform: 'scale(0.95) rotate(-3deg)', opacity: 1, offset: 0.6 },
       { transform: 'scale(1) rotate(0deg)' }
     ], { duration: 280, easing: 'cubic-bezier(.2,.9,.3,1.4)' });
-    fx.spawn({ x: fx.x, y: fx.y, size: 16, grow: 160, shape: 'ring', lineWidth: 3, ttl: 0.3, color: fx.colors[4] });
+    fx.spawn({ x: fx.x, y: fx.y, size: 20, grow: 200, shape: 'ring', lineWidth: 8, ttl: 0.55, color: fx.colors[4], outline: INK });
     burst(fx, 14, function (angle) {
-      var speed = fx.random(380, 560);
+      var speed = fx.random(420, 600);
       return {
         x: fx.x, y: fx.y,
         vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-        drag: 6, size: fx.random(5, 9), shape: fx.pick(['tri', 'rect']),
-        rotation: angle, spin: fx.random(-8, 8), ttl: 0.45, color: fx.pick(fx.colors)
+        drag: 4, size: fx.random(10, 15), shape: fx.pick(['tri', 'rect']),
+        rotation: angle, spin: fx.random(-8, 8), ttl: 0.65, color: fx.pick(fx.colors), outline: INK
       };
     });
   });
 
   sfx.register('sun-burst', function (fx) {
     fx.tone([{ freq: 330, to: 1320, duration: 0.35, wave: 'triangle', volume: 0.08 }]);
-    var spin = fx.random(-1, 1);
+    var rayColors = [fx.colors[0], fx.colors[4], fx.colors[2], fx.colors[5]];
+    var spin = fx.random(-1.2, 1.2);
     burst(fx, 16, function (angle, i) {
       return {
-        x: fx.x, y: fx.y, size: 8, grow: 40,
-        rotation: angle, spin: spin, ttl: 0.75,
-        color: i % 2 ? fx.colors[3] : fx.colors[5], draw: drawRay
+        x: fx.x, y: fx.y, size: 10, grow: 36,
+        rotation: angle, spin: spin, ttl: 0.85,
+        color: rayColors[i % rayColors.length], draw: drawRay
       };
     });
-    fx.spawn({ x: fx.x, y: fx.y, size: 18, grow: 30, shape: 'circle', ttl: 0.5, color: fx.colors[3] });
+    fx.spawn({ x: fx.x, y: fx.y, size: 22, grow: 24, shape: 'circle', ttl: 0.6, color: fx.colors[3], outline: INK, outlineWidth: 3 });
   });
 })(globalThis);

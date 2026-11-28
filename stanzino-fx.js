@@ -16,19 +16,48 @@
   var lastTime = 0;
   var pixelRatio = 1;
 
+  var FADE_START = 0.7; // share of life at full strength before the tail fade
+
+  // Path builders: draw() fills them and strokes the optional outline.
   var SHAPES = {
-    rect: function (c, p) { c.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); },
-    strip: function (c, p) { c.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2); },
-    circle: function (c, p) { c.beginPath(); c.arc(0, 0, p.size / 2, 0, Math.PI * 2); c.fill(); },
+    rect: function (c, p) { c.beginPath(); c.rect(-p.size / 2, -p.size / 2, p.size, p.size); },
+    strip: function (c, p) { c.beginPath(); c.rect(-p.size / 2, -p.size / 4, p.size, p.size / 2); },
+    circle: function (c, p) { c.beginPath(); c.arc(0, 0, p.size / 2, 0, Math.PI * 2); },
     tri: function (c, p) {
       var h = p.size / 2;
-      c.beginPath(); c.moveTo(0, -h); c.lineTo(h, h); c.lineTo(-h, h); c.closePath(); c.fill();
-    },
-    ring: function (c, p) {
-      c.lineWidth = Math.max(1, p.lineWidth || p.size / 8);
-      c.beginPath(); c.arc(0, 0, p.size / 2, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.moveTo(0, -h); c.lineTo(h, h); c.lineTo(-h, h); c.closePath();
     }
   };
+
+  function drawRing(c, p) {
+    var width = Math.max(1, p.lineWidth || p.size / 8);
+    c.beginPath();
+    c.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+    if (p.outline) {
+      c.lineWidth = width + (p.outlineWidth || 2) * 2;
+      c.strokeStyle = p.outline;
+      c.stroke();
+      c.strokeStyle = p.color;
+    }
+    c.lineWidth = width;
+    c.stroke();
+  }
+
+  function drawShape(c, p) {
+    (SHAPES[p.shape] || SHAPES.rect)(c, p);
+    c.fill();
+    if (p.outline) {
+      c.lineWidth = p.outlineWidth || 2;
+      c.strokeStyle = p.outline;
+      c.stroke();
+    }
+  }
+
+  // Full strength for most of the life, then fade and shrink together.
+  function tailOf(p) {
+    var life = p.age / p.ttl;
+    return life <= FADE_START ? 1 : Math.max(0, 1 - (life - FADE_START) / (1 - FADE_START));
+  }
 
   function reducedMotion() {
     return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -85,7 +114,8 @@
     var defaults = {
       x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, drag: 0,
       size: 6, grow: 0, rotation: 0, spin: 0,
-      ttl: 1, age: 0, color: FALLBACK_COLORS[0], shape: 'rect', fade: true, draw: null
+      ttl: 1, age: 0, color: FALLBACK_COLORS[0], shape: 'rect', fade: true, draw: null,
+      outline: null, outlineWidth: 2, flip: 0
     };
     for (var key in p) defaults[key] = p[key];
     return defaults;
@@ -125,13 +155,20 @@
     context.clearRect(0, 0, root.innerWidth, root.innerHeight);
     for (var i = 0; i < particles.length; i++) {
       var p = particles[i];
+      var tail = p.fade ? tailOf(p) : 1;
       context.save();
-      context.globalAlpha = p.fade ? 1 - p.age / p.ttl : 1;
+      context.globalAlpha = tail;
       context.translate(p.x, p.y);
       context.rotate(p.rotation);
+      // flip (rad/s) squashes one axis to fake a paper flake turning over.
+      var flip = p.flip ? Math.cos(p.age * p.flip) : 1;
+      var scale = p.shape === 'ring' ? 1 : 0.5 + 0.5 * tail; // rings keep growing
+      context.scale(scale, scale * flip);
       context.fillStyle = p.color;
       context.strokeStyle = p.color;
-      (p.draw || SHAPES[p.shape] || SHAPES.rect)(context, p);
+      if (p.draw) p.draw(context, p);
+      else if (p.shape === 'ring') drawRing(context, p);
+      else drawShape(context, p);
       context.restore();
     }
   }

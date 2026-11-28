@@ -44,4 +44,46 @@
     volume.addEventListener('input', paintVolume);
     paintVolume();
   }
+
+  // Progress: loads in surges; reaching 100 fires data-sfx-complete.
+  var load = document.getElementById('load');
+  var loadStart = document.getElementById('load-start');
+  var loadTimer = null;
+  if (load && loadStart) {
+    loadStart.addEventListener('click', function () {
+      clearInterval(loadTimer);
+      load.value = 0;
+      loadTimer = setInterval(function () {
+        load.value = Math.min(100, load.value + 6 + Math.random() * 16);
+        load.textContent = Math.round(load.value) + '%';
+        if (load.value >= 100) clearInterval(loadTimer);
+      }, 180);
+    });
+  }
+
+  // Toast: removing hidden fires data-sfx-show; hidden again after a moment.
+  var toast = document.getElementById('toast');
+  var toastOpen = document.getElementById('toast-open');
+  var toastTimer = null;
+  if (toast && toastOpen) {
+    toastOpen.addEventListener('click', function () {
+      clearTimeout(toastTimer);
+      toast.hidden = true;
+      requestAnimationFrame(function () { toast.hidden = false; });
+      toastTimer = setTimeout(function () { toast.hidden = true; }, 2600);
+    });
+  }
+
+  // Tooltip: shown on hover and focus, hidden on leave, blur and Escape.
+  var tip = document.getElementById('tip');
+  var tipOpen = document.getElementById('tip-open');
+  if (tip && tipOpen) {
+    var show = function () { tip.hidden = false; };
+    var hide = function () { tip.hidden = true; };
+    tipOpen.addEventListener('pointerenter', show);
+    tipOpen.addEventListener('focus', show);
+    tipOpen.addEventListener('pointerleave', hide);
+    tipOpen.addEventListener('blur', hide);
+    tipOpen.addEventListener('keydown', function (event) { if (event.key === 'Escape') hide(); });
+  }
 })();

@@ -72,6 +72,34 @@
         </fieldset>
       </div>
       <code class="snippet">data-sfx-change="check", "toggle" (role="switch"), "pick" (radio)</code>
+
+      <fieldset class="rating">
+        <legend>Voto</legend>
+        <input type="radio" name="stars" value="1" aria-label="1 stella" data-sfx-change="star">
+        <input type="radio" name="stars" value="2" aria-label="2 stelle" data-sfx-change="star">
+        <input type="radio" name="stars" value="3" aria-label="3 stelle" data-sfx-change="star">
+        <input type="radio" name="stars" value="4" aria-label="4 stelle" data-sfx-change="star">
+        <input type="radio" name="stars" value="5" aria-label="5 stelle" data-sfx-change="star">
+      </fieldset>
+      <code class="snippet">&lt;input type="radio" name="stars" value="5" data-sfx-change="star"&gt;</code>
+    </section>
+
+    <section aria-labelledby="feedback-title">
+      <h2 id="feedback-title"><mark>Feedback</mark></h2>
+      <p class="note">Questi cambiano da codice: il motore se ne accorge da solo.</p>
+      <div class="feedback">
+        <div class="load">
+          <button type="button" class="button" id="load-start">Carica</button>
+          <progress id="load" max="100" value="0" data-sfx-complete="finish">0%</progress>
+        </div>
+        <button type="button" class="button" id="toast-open">Salva</button>
+        <span class="tip">
+          <button type="button" class="button round" id="tip-open" aria-describedby="tip">?</button>
+          <span class="tooltip" id="tip" role="tooltip" hidden data-sfx-show="arrive">Si salva da solo ogni minuto</span>
+        </span>
+      </div>
+      <code class="snippet">&lt;progress data-sfx-complete="finish"&gt;, &lt;div hidden data-sfx-show="arrive"&gt;</code>
+      <div class="toast" id="toast" role="status" hidden data-sfx-show="arrive">Salvato</div>
     </section>
 
     <section aria-labelledby="states-title">

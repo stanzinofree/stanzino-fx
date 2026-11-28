@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const ROOT = path.join(__dirname, '..');
 const ENGINE = fs.readFileSync(path.join(ROOT, 'stanzino-fx.js'), 'utf8');
 const MEMPHIS = fs.readFileSync(path.join(ROOT, 'packs/memphis.js'), 'utf8');
-const MEMPHIS_EFFECTS = ['confetti', 'zigzag', 'pop', 'stamp', 'sun-burst', 'undo', 'close', 'delete', 'slide', 'fling', 'check', 'toggle', 'pick'];
+const MEMPHIS_EFFECTS = ['confetti', 'zigzag', 'pop', 'stamp', 'sun-burst', 'undo', 'close', 'delete', 'slide', 'fling', 'check', 'toggle', 'pick', 'finish', 'star', 'arrive'];
 
 function makeElement(tag) {
   return {
@@ -19,9 +19,11 @@ function makeElement(tag) {
     parentNode: null,
     setAttribute(key, value) { this.attrs[key] = String(value); },
     getAttribute(key) { return key in this.attrs ? this.attrs[key] : null; },
+    hasAttribute(key) { return key in this.attrs; },
+    removeAttribute(key) { delete this.attrs[key]; },
     getContext() { this.context2d = this.context2d || fake2d(); return this.context2d; },
     animate(keyframes, options) { this.animations.push({ keyframes, options }); return {}; },
-    getBoundingClientRect() { return { left: 10, top: 20, width: 100, height: 40 }; },
+    getBoundingClientRect() { return { left: 10, top: 20, width: 100, height: 40, right: 110, bottom: 60 }; },
     closest(selector) { return selector === '[data-sfx]' && 'data-sfx' in this.attrs ? this : null; }
   };
 }
@@ -46,6 +48,7 @@ function makeEnv({ reduced = false, cssColors = {}, withAudio = true } = {}) {
   const sandbox = {
     document: {
       body,
+      documentElement: {},
       createElement: makeElement,
       addEventListener(type, fn) { listeners[type] = fn; }
     },
@@ -71,6 +74,11 @@ function makeEnv({ reduced = false, cssColors = {}, withAudio = true } = {}) {
       };
     };
   }
+  const observed = {};
+  sandbox.MutationObserver = function (callback) {
+    observed.callback = callback;
+    this.observe = (node, options) => { observed.options = options; };
+  };
   vm.createContext(sandbox);
   vm.runInContext(ENGINE, sandbox);
 
@@ -82,7 +90,7 @@ function makeEnv({ reduced = false, cssColors = {}, withAudio = true } = {}) {
     }
   }
   function loadMemphis() { vm.runInContext(MEMPHIS, sandbox); }
-  return { sfx: sandbox.sfx, body, listeners, warnings, runFrames, loadMemphis, audio };
+  return { sfx: sandbox.sfx, body, listeners, warnings, runFrames, loadMemphis, audio, observed };
 }
 
 test('register validates its arguments', () => {
@@ -400,4 +408,72 @@ test('memphis check and toggle react to the new state', () => {
   load3();
   sfx3.emit(makeElement('input'), 'toggle', null, { value: false });
   assert.equal(sfx3.stats().particles, 1, 'switching off: a single collapsing ring');
+});
+
+test('progress fires data-sfx-complete once per completion, at the bar end', () => {
+  const { sfx, observed } = makeEnv();
+  const seen = [];
+  sfx.register('done', (fx) => seen.push([fx.x, fx.y]));
+  const bar = makeElement('progress');
+  bar.setAttribute('data-sfx-complete', 'done');
+  bar.setAttribute('max', '100');
+  const step = (value) => { bar.setAttribute('value', String(value)); observed.callback([{ target: bar, attributeName: 'value' }]); };
+  step(50); step(100); step(100); step(20); step(100);
+  assert.equal(seen.length, 2, 'fires on reaching max, again only after dropping below');
+  assert.deepEqual(seen[0], [98, 40]); // right edge 110 - 12, vertical centre
+  assert.deepEqual([...observed.options.attributeFilter], ['value', 'aria-valuenow', 'hidden', 'open']);
+});
+
+test('role=progressbar uses aria-valuenow over aria-valuemax (default 100)', () => {
+  const { sfx, observed } = makeEnv();
+  let fired = 0;
+  sfx.register('done', () => fired++);
+  const bar = makeElement('div');
+  bar.setAttribute('data-sfx-complete', 'done');
+  bar.setAttribute('aria-valuenow', '100');
+  observed.callback([{ target: bar, attributeName: 'aria-valuenow' }]);
+  assert.equal(fired, 1);
+});
+
+test('data-sfx-show fires when hidden is removed or open is set, not the reverse', () => {
+  const { sfx, observed, listeners } = makeEnv();
+  let fired = 0;
+  sfx.register('arrive', () => fired++);
+  const toast = makeElement('div');
+  toast.setAttribute('data-sfx-show', 'arrive');
+  observed.callback([{ target: toast, attributeName: 'hidden', oldValue: '' }]); // hidden removed
+  toast.setAttribute('hidden', '');
+  observed.callback([{ target: toast, attributeName: 'hidden', oldValue: null }]); // hidden added
+  const dialog = makeElement('dialog');
+  dialog.setAttribute('data-sfx-show', 'arrive');
+  dialog.setAttribute('open', '');
+  observed.callback([{ target: dialog, attributeName: 'open', oldValue: null }]);
+  assert.equal(fired, 2);
+});
+
+test('popover open fires data-sfx-show; other toggles are ignored', () => {
+  const { sfx, listeners } = makeEnv();
+  let fired = 0;
+  sfx.register('arrive', () => fired++);
+  const tip = makeElement('div');
+  tip.setAttribute('popover', 'hint');
+  tip.setAttribute('data-sfx-show', 'arrive');
+  listeners.toggle({ target: tip, newState: 'open' });
+  listeners.toggle({ target: tip, newState: 'closed' });
+  const details = makeElement('details');
+  details.setAttribute('data-sfx-show', 'arrive');
+  listeners.toggle({ target: details, newState: 'open' }); // handled by the open attribute instead
+  assert.equal(fired, 1);
+});
+
+test('memphis star scales with the rating value', () => {
+  const counts = [1, 5].map((value) => {
+    const { sfx, loadMemphis } = makeEnv();
+    loadMemphis();
+    const el = makeElement('input');
+    el.value = String(value);
+    sfx.emit(el, 'star');
+    return sfx.stats().particles;
+  });
+  assert.deepEqual(counts, [3, 23]);
 });

@@ -1,0 +1,6 @@
+tests/
+.serena/
+.playwright-mcp/
+.hallmark/
+BRIEF.md
+CLAUDE.md

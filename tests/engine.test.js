@@ -519,6 +519,17 @@ test('ambient: waits for an unknown effect, skips under reduced motion, keeps ha
   assert.equal(runs, before);
 });
 
+test('ambient: stopping one that never spawned ends the loop cleanly', () => {
+  const { sfx, runFrames, warnings } = makeEnv();
+  sfx.register('none', () => {});
+  sfx.ambient('none');
+  runFrames(5);
+  sfx.ambient(null);
+  runFrames(5);
+  assert.deepEqual({ ...sfx.stats() }, { particles: 0, canvas: false });
+  assert.deepEqual(warnings, []);
+});
+
 test('ambient: data-sfx-ambient attribute starts and stops it', () => {
   const { sfx, observed } = makeEnv();
   assert.ok(observed.options.attributeFilter.includes('data-sfx-ambient'));

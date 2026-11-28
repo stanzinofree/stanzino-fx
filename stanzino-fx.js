@@ -113,6 +113,7 @@
   }
 
   function removeCanvas() {
+    if (!canvas) return; // an ambient that never spawned has no canvas
     root.removeEventListener('resize', resize);
     if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     canvas = null;

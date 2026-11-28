@@ -452,7 +452,7 @@
   }
 
   root.sfx = {
-    version: '0.1.0',
+    version: '0.2.0',
     emit: emit,
     register: register,
     sound: setSound,

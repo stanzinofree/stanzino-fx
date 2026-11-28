@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.2.0 — 2026-11-28
+
+- Native controls: `data-sfx-input` and `data-sfx-change` (range sliders with thumb origin and fling speed, checkboxes, switches, radios).
+- Script-driven state: `data-sfx-complete` (progress reaching max) and `data-sfx-show` (hidden removed, open set, popover opened).
+- Optional 8-bit sounds via Web Audio: `sfx.sound(on, volume)`, off by default; they still play under reduced motion.
+- `sfx.reduceMotion(true|false|null)` to force or release reduced motion.
+- Per-pack fallback palette: `sfx.register(name, fn, { colors })`.
+- Particles: tail fade, `outline`, `flip`; `emit()` takes `{ value, speed }`.
+- Memphis pack: 16 effects (buttons, undo/close/delete, slider, checkbox, switch, radio, rating, progress, toast/tooltip).
+
+## 0.1.0
+
+- Engine (`window.sfx`, lazy canvas overlay, particle cap, reduced motion), Memphis pack (confetti, zigzag, pop, stamp, sun-burst), demo, tests.

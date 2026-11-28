@@ -58,7 +58,12 @@ Theme with `--sfx-1` … `--sfx-6` on the element or any ancestor. Packs can shi
 
 **Live demo: https://stanzino-fx.vercel.app/demo/**
 
-**Premium pack Arcade** (13 8-bit effects for buttons and native controls): https://stanzinofree.gumroad.com/l/pyxbz
+**Premium packs** (Gumroad, 7 € minimum each, or all three for 15 €):
+
+- [Arcade](https://stanzinofree.gumroad.com/l/pyxbz): 13 8-bit effects for buttons and native controls
+- [Seasons](https://stanzinofree.gumroad.com/l/dsnsed): snow, sakura, leaves and fireflies, also page-wide
+- [Terminal](https://stanzinofree.gumroad.com/l/jdfbsm): glitch, typeout, error beeps and code rain
+- [Bundle](https://stanzinofree.gumroad.com/l/ggijfq): all three
 
 Demo: serve the repo (`python3 -m http.server`) and open `/demo/`. Deployed on Vercel from `main` (static, no build): `vercel.json` sends `/` to `/demo/` and sets the CSP as a real header. Tests: `node --test`.
 

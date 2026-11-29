@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `skins/memphis.css` (MIT): pure-CSS skin for native controls (buttons, range, checkbox, switch, radio, progress, tooltip, toast), scoped to `.sfx-skin-memphis` and wrapped in `:where()`. No engine change.
+
 ## 0.4.1 — 2026-11-28
 
 - Pixel font: I and 1 span the full cell width, so words like PIXEL no longer look split.

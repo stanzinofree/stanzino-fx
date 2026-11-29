@@ -69,6 +69,18 @@ Theme with `--sfx-1` … `--sfx-6` on the element or any ancestor. Packs can shi
 - `prefers-reduced-motion`: no particles or element motion, only a short opacity nod; sounds still play if enabled. Effects can read `fx.reduced`. Force a mode with `sfx.reduceMotion(true|false)`, back to the OS setting with `sfx.reduceMotion(null)`.
 - Delegated clicks skip `disabled` and `aria-disabled="true"`; keyboard activation bursts from the element center.
 
+**Skins.** `skins/memphis.css` (MIT) dresses native controls to match the Memphis effects, in pure CSS: one class on any container.
+
+```html
+<link rel="stylesheet" href="skins/memphis.css">
+<body class="sfx-skin-memphis">
+  <button class="sfx-primary">Save</button>
+  <input type="checkbox" role="switch">
+  <span class="sfx-tooltip" role="tooltip">…</span>
+```
+
+It styles buttons, range, checkbox, switch, radio, progress, `.sfx-tooltip` and `.sfx-toast` with hover, active, disabled and focus states, and sets `--sfx-1..6`. Rules sit in `:where()`, so your selectors always win; recolour with tokens such as `--skin-accent` or `--skin-radius`. The file is generated (see its header): the Arcade, Seasons, Terminal and Holidays skins come with the premium packs, or all together as [Skins](https://stanzinofree.gumroad.com/l/apzqow).
+
 **Live demo: https://stanzino-fx.vercel.app/demo/**
 
 **Premium packs** (Gumroad, 7 € minimum each, or all four for 19 € (15 € with code HOLIDAYS15 until 8 December)):
@@ -77,7 +89,8 @@ Theme with `--sfx-1` … `--sfx-6` on the element or any ancestor. Packs can shi
 - [Seasons](https://stanzinofree.gumroad.com/l/dsnsed): snow, sakura, leaves and fireflies, also page-wide
 - [Terminal](https://stanzinofree.gumroad.com/l/jdfbsm): glitch, typeout, error beeps and code rain
 - [Holidays](https://stanzinofree.gumroad.com/l/lighs): fireworks, gifts, champagne and a New Year countdown
-- [Bundle](https://stanzinofree.gumroad.com/l/ggijfq): all four
+- [Skins](https://stanzinofree.gumroad.com/l/apzqow): the Arcade, Seasons, Terminal and Holidays control skins on their own (each pack already includes its own)
+- [Bundle](https://stanzinofree.gumroad.com/l/ggijfq): all four packs plus Skins
 
 Demo: serve the repo (`python3 -m http.server`) and open `/demo/`. Deployed on Vercel from `main` (static, no build): `vercel.json` sends `/` to `/demo/` and sets the CSP as a real header. Tests: `node --test`.
 

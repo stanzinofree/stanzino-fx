@@ -71,7 +71,7 @@ Theme with `--sfx-1` … `--sfx-6` on the element or any ancestor. Packs can shi
 
 **Live demo: https://stanzino-fx.vercel.app/demo/**
 
-**Premium packs** (Gumroad, 7 € minimum each, or all four for 19 €):
+**Premium packs** (Gumroad, 7 € minimum each, or all four for 19 € (15 € with code HOLIDAYS15 until 8 December)):
 
 - [Arcade](https://stanzinofree.gumroad.com/l/pyxbz): 13 8-bit effects for buttons and native controls
 - [Seasons](https://stanzinofree.gumroad.com/l/dsnsed): snow, sakura, leaves and fireflies, also page-wide

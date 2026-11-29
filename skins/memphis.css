@@ -24,6 +24,11 @@
   --skin-weight: 700;
   --skin-case: none;
   --skin-tracking: 0;
+  --skin-ok: #B6FF1A;
+  --skin-info: #00E1FF;
+  --skin-warn: #FFE70F;
+  --skin-error: #FF2E93;
+  --skin-mark-ink: #1B1033;
   --skin-field-line: #1B1033;
   --sfx-1: #FF2E93;
   --sfx-2: #B6FF1A;
@@ -103,18 +108,46 @@
 :where(.sfx-skin-memphis) :where(progress)::-webkit-progress-value { background: var(--skin-accent); }
 :where(.sfx-skin-memphis) :where(progress)::-moz-progress-bar { background: var(--skin-accent); }
 
-/* Tooltip and toast */
-:where(.sfx-skin-memphis) :where(.sfx-tooltip, .sfx-toast) {
+/* Tooltip and standalone toast (an element of yours, shown and hidden by you) */
+:where(.sfx-skin-memphis) :where(.sfx-tooltip, .sfx-toast:not(.sfx-toasts > *)) {
   width: max-content; max-width: min(320px, calc(100vw - 32px));
   padding: 0.5em 1em; font: var(--skin-weight) 0.9rem/1.4 var(--skin-font);
   color: var(--skin-tip-ink); background: var(--skin-tip);
   border: var(--skin-border) solid var(--skin-line); border-radius: min(var(--skin-radius), 12px);
   box-shadow: var(--skin-shadow);
 }
-:where(.sfx-skin-memphis) :where(.sfx-toast) { position: fixed; bottom: 24px; left: 50%; translate: -50% 0; z-index: 10; padding: 0.75em 1.5em; }
+:where(.sfx-skin-memphis) :where(.sfx-toast:not(.sfx-toasts > *)) { position: fixed; bottom: 24px; left: 50%; translate: -50% 0; z-index: 10; padding: 0.75em 1.5em; }
 :where(.sfx-skin-memphis) :where(.sfx-tooltip, .sfx-toast)[hidden] { display: none; }
+
+/* Toast stack from stanzino-fx-toast.js: tone badge, action, close */
+:where(.sfx-skin-memphis) :where(.sfx-toasts > .sfx-toast) {
+  color: var(--skin-ink); background: var(--skin-surface);
+  border: var(--skin-border) solid var(--skin-line); border-radius: min(var(--skin-radius), 12px);
+  box-shadow: var(--skin-shadow); font: var(--skin-weight) 0.95rem/1.4 var(--skin-font);
+  text-transform: var(--skin-case); letter-spacing: var(--skin-tracking);
+}
+:where(.sfx-skin-memphis) :where(.sfx-toast-action) {
+  -webkit-appearance: none; appearance: none; display: inline-flex; align-items: center;
+  padding: 0.35em 0.9em; font: var(--skin-weight) 0.85rem/1.2 var(--skin-font);
+  text-transform: var(--skin-case); letter-spacing: var(--skin-tracking); text-decoration: none;
+  color: var(--skin-accent-ink); background: var(--skin-accent);
+  border: var(--skin-border) solid var(--skin-line); border-radius: var(--skin-radius);
+  box-shadow: var(--skin-shadow-pressed); cursor: pointer;
+}
+:where(.sfx-skin-memphis) :where(.sfx-toast-close), :where(.sfx-skin-memphis) :where(.sfx-toast-close):where(:hover, :active) {
+  width: 28px; height: 28px; padding: 0; font-size: 1.25rem; line-height: 1;
+  color: var(--skin-muted); background: transparent; border: 0; box-shadow: none; transform: none;
+}
+:where(.sfx-skin-memphis) :where(.sfx-toast-close):hover { color: var(--skin-ink); }
+:where(.sfx-skin-memphis) :where(.sfx-toast-progress) { height: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   :where(.sfx-skin-memphis) :where(button, .sfx-button, input) { transition: none; }
   :where(.sfx-skin-memphis) :where(button, .sfx-button):where(:hover, :active) { transform: none; }
+}
+
+:where(.sfx-skin-memphis) :where(.sfx-toast-memphis) { rotate: -0.8deg; }
+:where(.sfx-skin-memphis) :where(.sfx-toast-memphis)::before { box-shadow: 2px 2px 0 var(--skin-line); }
+@media (prefers-reduced-motion: reduce) {
+  :where(.sfx-skin-memphis) :where(.sfx-toast-memphis) { rotate: none; }
 }

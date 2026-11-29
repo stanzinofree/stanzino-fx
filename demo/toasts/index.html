@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
+  <meta name="description" content="stanzino-fx toast: notifiche a tema con fisica a molla, accessibili, senza dipendenze e compatibili con una CSP stretta.">
+  <title>stanzino-fx toast</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../stanzino-fx-toast.css">
+  <link rel="stylesheet" href="../../skins/memphis.css">
+  <link rel="stylesheet" href="toasts.css">
+  <script defer src="../../stanzino-fx.js"></script>
+  <script defer src="../../stanzino-fx-toast.js"></script>
+  <script defer src="../../packs/memphis.js"></script>
+  <script defer src="toasts.js"></script>
+</head>
+<body class="sfx-skin-memphis">
+  <main>
+    <header class="hero">
+      <h1>toast<span>!</span></h1>
+      <p class="lead">Notifiche a tema per stanzino-fx. Molla fisica, pila, pausa al passaggio del mouse, Esc per chiudere. Un file, zero dipendenze, CSP stretta.</p>
+    </header>
+
+    <section aria-labelledby="tones-title">
+      <h2 id="tones-title">Toni</h2>
+      <div class="row">
+        <button type="button" data-demo="ok">Salvato</button>
+        <button type="button" data-demo="info">Info</button>
+        <button type="button" data-demo="warn">Attenzione</button>
+        <button type="button" data-demo="error">Errore</button>
+      </div>
+      <p class="note">Gli errori restano finché non li chiudi.</p>
+    </section>
+
+    <section aria-labelledby="flows-title">
+      <h2 id="flows-title">Flussi</h2>
+      <div class="row">
+        <button type="button" data-demo="undo">Elimina con Annulla</button>
+        <button type="button" data-demo="upload">Upload con avanzamento</button>
+        <button type="button" data-demo="promise-ok">Promise riuscita</button>
+        <button type="button" data-demo="promise-fail">Promise fallita</button>
+        <button type="button" data-demo="burst">Raffica di 8</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="options-title">
+      <h2 id="options-title">Opzioni</h2>
+      <div class="row">
+        <label class="field">Posizione
+          <select id="position">
+            <option value="bottom-right">in basso a destra</option>
+            <option value="bottom-center">in basso al centro</option>
+            <option value="bottom-left">in basso a sinistra</option>
+            <option value="top-right">in alto a destra</option>
+            <option value="top-center">in alto al centro</option>
+            <option value="top-left">in alto a sinistra</option>
+          </select>
+        </label>
+        <label class="field"><input type="checkbox" role="switch" id="theme" checked> Tema Memphis</label>
+        <label class="field"><input type="checkbox" role="switch" id="sound"> Suoni 8-bit</label>
+        <label class="field"><input type="checkbox" role="switch" id="motion"> Simula reduced motion</label>
+        <button type="button" data-demo="clear">Chiudi tutti</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="code-title">
+      <h2 id="code-title">Codice</h2>
+      <pre><code>sfx.toast('Salvato', { tone: 'ok' });
+
+var t = sfx.toast('Upload', { progress: 0 });
+t.update({ progress: 0.5 });
+
+sfx.toast.promise(fetch('/api'), {
+  loading: 'Invio…',
+  success: 'Inviato',
+  error: function (e) { return 'Errore: ' + e.message; }
+});</code></pre>
+    </section>
+  </main>
+</body>
+</html>

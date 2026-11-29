@@ -1,0 +1,54 @@
+/*! stanzino-fx toast — base styles — MIT */
+/* Structure plus a plain look read from --skin-* tokens, so any skin recolours it.
+   Everything sits in :where(), so a selector of yours always wins.
+   stanzino-fx-toast.js moves each toast with translate and opacity: do not animate those here. */
+:where(.sfx-toasts) {
+  position: fixed; z-index: 2147483646;
+  width: min(360px, calc(100vw - 32px)); height: 0;
+  pointer-events: none;
+}
+:where(.sfx-toasts-top-left, .sfx-toasts-top-center, .sfx-toasts-top-right) { top: 16px; }
+:where(.sfx-toasts-bottom-left, .sfx-toasts-bottom-center, .sfx-toasts-bottom-right) { bottom: 16px; }
+:where(.sfx-toasts-top-left, .sfx-toasts-bottom-left) { left: 16px; }
+:where(.sfx-toasts-top-right, .sfx-toasts-bottom-right) { right: 16px; }
+:where(.sfx-toasts-top-center, .sfx-toasts-bottom-center) { left: 50%; translate: -50% 0; }
+
+:where(.sfx-toasts) > :where(.sfx-toast) {
+  position: absolute; left: 0; right: 0; box-sizing: border-box;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  padding: 12px; pointer-events: auto;
+  font: var(--skin-weight, 600) 0.95rem/1.4 var(--skin-font, system-ui, sans-serif);
+  color: var(--skin-ink, #1B1033); background: var(--skin-surface, #FFFDF8);
+  border: var(--skin-border, 2px) solid var(--skin-line, #1B1033);
+  border-radius: min(var(--skin-radius, 10px), 12px);
+  box-shadow: var(--skin-shadow, 0 4px 12px rgba(0, 0, 0, 0.15));
+  will-change: translate, opacity;
+}
+:where(.sfx-toasts-top-left, .sfx-toasts-top-center, .sfx-toasts-top-right) > :where(.sfx-toast) { top: 0; }
+:where(.sfx-toasts-bottom-left, .sfx-toasts-bottom-center, .sfx-toasts-bottom-right) > :where(.sfx-toast) { bottom: 0; }
+
+:where(.sfx-toast-ok) { --sfx-toast-mark: var(--skin-ok, #2BA84A); --sfx-toast-glyph: "\2713"; }
+:where(.sfx-toast-info) { --sfx-toast-mark: var(--skin-info, #00A3C4); --sfx-toast-glyph: "i"; }
+:where(.sfx-toast-warn) { --sfx-toast-mark: var(--skin-warn, #F2A900); --sfx-toast-glyph: "!"; }
+:where(.sfx-toast-error) { --sfx-toast-mark: var(--skin-error, #E5383B); --sfx-toast-glyph: "\00D7"; }
+
+/* Tone badge: shape and glyph, so the tone never rests on colour alone. Decorative to readers. */
+:where(.sfx-toasts) > :where(.sfx-toast)::before {
+  content: var(--sfx-toast-glyph); content: var(--sfx-toast-glyph) / "";
+  flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px;
+  font: 800 0.9rem/1 system-ui, sans-serif; text-transform: none;
+  color: var(--skin-mark-ink, #1B1033); background: var(--sfx-toast-mark);
+  border: 2px solid var(--skin-mark-ink, #1B1033); border-radius: 50%; box-sizing: border-box;
+}
+
+:where(.sfx-toast-text) { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+:where(.sfx-toast-progress) { order: 3; flex: 1 0 100%; height: 6px; accent-color: var(--sfx-toast-mark); }
+
+:where(.sfx-toast-action, .sfx-toast-close) {
+  -webkit-appearance: none; appearance: none; flex: none; margin: 0; cursor: pointer;
+  font: inherit; color: inherit; text-decoration: none; background: transparent;
+  border: 0; border-radius: 6px;
+}
+:where(.sfx-toast-action) { padding: 4px 10px; text-decoration: underline; text-underline-offset: 3px; }
+:where(.sfx-toast-close) { width: 28px; height: 28px; padding: 0; font-size: 1.25rem; line-height: 1; }
+:where(.sfx-toast-action, .sfx-toast-close):focus-visible { outline: 3px solid var(--skin-focus, #FFC94D); outline-offset: 2px; }

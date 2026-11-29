@@ -79,7 +79,7 @@ Theme with `--sfx-1` … `--sfx-6` on the element or any ancestor. Packs can shi
   <span class="sfx-tooltip" role="tooltip">…</span>
 ```
 
-It styles buttons, range, checkbox, switch, radio, progress, `.sfx-tooltip` and `.sfx-toast` with hover, active, disabled and focus states, and sets `--sfx-1..6`. Rules sit in `:where()`, so your selectors always win; recolour with tokens such as `--skin-accent` or `--skin-radius`. The file is generated (see its header): the Arcade, Seasons, Terminal and Holidays skins come with the premium packs.
+It styles buttons, range, checkbox, switch, radio, progress, `.sfx-tooltip` and `.sfx-toast` with hover, active, disabled and focus states, and sets `--sfx-1..6`. Rules sit in `:where()`, so your selectors always win; recolour with tokens such as `--skin-accent` or `--skin-radius`. The file is generated (see its header): the Arcade, Seasons, Terminal and Holidays skins come with the premium packs, or all together as [Skins](https://stanzinofree.gumroad.com/l/apzqow).
 
 **Live demo: https://stanzino-fx.vercel.app/demo/**
 
@@ -89,7 +89,8 @@ It styles buttons, range, checkbox, switch, radio, progress, `.sfx-tooltip` and 
 - [Seasons](https://stanzinofree.gumroad.com/l/dsnsed): snow, sakura, leaves and fireflies, also page-wide
 - [Terminal](https://stanzinofree.gumroad.com/l/jdfbsm): glitch, typeout, error beeps and code rain
 - [Holidays](https://stanzinofree.gumroad.com/l/lighs): fireworks, gifts, champagne and a New Year countdown
-- [Bundle](https://stanzinofree.gumroad.com/l/ggijfq): all four
+- [Skins](https://stanzinofree.gumroad.com/l/apzqow): the Arcade, Seasons, Terminal and Holidays control skins on their own (each pack already includes its own)
+- [Bundle](https://stanzinofree.gumroad.com/l/ggijfq): all four packs plus Skins
 
 Demo: serve the repo (`python3 -m http.server`) and open `/demo/`. Deployed on Vercel from `main` (static, no build): `vercel.json` sends `/` to `/demo/` and sets the CSP as a real header. Tests: `node --test`.
 

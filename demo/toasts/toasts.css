@@ -1,0 +1,38 @@
+@font-face { font-family: 'Bungee'; src: url("fonts/bungee.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Space Grotesk'; src: url("fonts/space-grotesk.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+/* Page only: controls and toasts come from skins/memphis.css and stanzino-fx-toast.css. */
+:root {
+  --paper: #FFF9EE;
+  --ink: #1B1033;
+  --muted: #4A3F63;
+  --pink: #FF2E93;
+  --cyan: #00E1FF;
+  --lime: #B6FF1A;
+  --body: 'Space Grotesk', system-ui, sans-serif;
+  --display: 'Bungee', 'Space Grotesk', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 400 18px/1.55 var(--body); }
+main { max-width: 860px; margin: 0 auto; padding: 56px 16px 120px; }
+
+h1 { margin: 0; font: 400 clamp(56px, 16vw, 120px)/1 var(--display); text-shadow: 4px 4px 0 var(--pink), 8px 8px 0 var(--cyan); }
+h1 span { text-shadow: 4px 4px 0 var(--lime), 8px 8px 0 var(--pink); }
+.lead { max-width: 46ch; margin: 24px 0 8px; font-size: clamp(18px, 2.2vw, 22px); font-weight: 500; }
+h2 { margin: 48px 0 16px; font: 400 24px/1.2 var(--display); }
+.note { margin: 12px 0 0; color: var(--muted); font-size: 16px; }
+
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.field { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
+select {
+  font: 600 16px/1.2 var(--body); color: var(--ink); background: #FFFDF8;
+  padding: 8px 12px; border: 3px solid var(--ink); border-radius: 10px;
+}
+
+pre {
+  margin: 0; padding: 20px; overflow-x: auto;
+  font: 500 15px/1.6 ui-monospace, Menlo, monospace;
+  background: #FFFDF8; border: 3px solid var(--ink); border-radius: 10px; box-shadow: 6px 6px 0 var(--ink);
+}

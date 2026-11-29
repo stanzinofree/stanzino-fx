@@ -414,4 +414,17 @@
       fx.text(fx.x, y, text.slice(0, 14), { size: 4, color: fx.colors[3], outline: INK, outlineWidth: 3, rotation: -0.12, vy: -40, drag: 2, ttl: 1 });
     }
   });
+
+  // Toast theme for stanzino-fx-toast.js: sticker tilt (skin class), one effect per moment.
+  // Works in either load order: if the toast file is not in yet, wait for the DOM.
+  function addToastTheme() {
+    if (!sfx.toast || !sfx.toast.theme) return;
+    sfx.toast.theme('memphis', {
+      className: 'sfx-toast-memphis',
+      effects: { show: 'arrive', ok: 'pop', error: 'zigzag' },
+      spring: { stiffness: 520, damping: 22 }
+    });
+  }
+  if (sfx.toast) addToastTheme();
+  else if (root.document) root.document.addEventListener('DOMContentLoaded', addToastTheme);
 })(globalThis);

@@ -79,7 +79,34 @@ Theme with `--sfx-1` … `--sfx-6` on the element or any ancestor. Packs can shi
   <span class="sfx-tooltip" role="tooltip">…</span>
 ```
 
-It styles buttons, range, checkbox, switch, radio, progress, `.sfx-tooltip` and `.sfx-toast` with hover, active, disabled and focus states, and sets `--sfx-1..6`. Rules sit in `:where()`, so your selectors always win; recolour with tokens such as `--skin-accent` or `--skin-radius`. The file is generated (see its header): the Arcade, Seasons, Terminal and Holidays skins come with the premium packs, or all together as [Skins](https://stanzinofree.gumroad.com/l/apzqow).
+It styles buttons, range, checkbox, switch, radio, progress, `.sfx-tooltip`, `.sfx-toast` and the toast stack with hover, active, disabled and focus states, and sets `--sfx-1..6`. Rules sit in `:where()`, so your selectors always win; recolour with tokens such as `--skin-accent` or `--skin-radius`. The file is generated (see its header): the Arcade, Seasons, Terminal and Holidays skins come with the premium packs, or all together as [Skins](https://stanzinofree.gumroad.com/l/apzqow).
+
+**Toasts.** `stanzino-fx-toast.js` (MIT, optional) adds `sfx.toast` on top of the engine: a stack of notifications that move on a spring, interruptible without jumps.
+
+```html
+<link rel="stylesheet" href="stanzino-fx-toast.css">
+<script defer src="stanzino-fx.js"></script>
+<script defer src="stanzino-fx-toast.js"></script>
+<script defer src="packs/memphis.js"></script>   <!-- optional: 'memphis' toast theme -->
+```
+
+```js
+var t = sfx.toast('Uploading', { progress: 0 });    // tone: ok | info | warn | error
+t.update({ progress: 0.5 });
+t.update({ text: 'Uploaded', tone: 'ok', progress: null });
+sfx.toast('Draft deleted', { action: { label: 'Undo', onClick: restore } });
+sfx.toast.promise(save(), { loading: 'Saving', success: 'Saved', error: (e) => 'Error: ' + e.message });
+sfx.toast.config({ position: 'top-center', max: 5, theme: 'memphis', label: 'Notifications', closeLabel: 'Close' });
+sfx.toast.theme('mine', { className: 'my-toast', effects: { show: 'arrive', ok: 'pop' }, spring: { stiffness: 520, damping: 22 }, enter: (t) => cancelFn });
+```
+
+- Errors, loading and unfinished progress stay until closed; the rest leave after 4 s (`duration` in ms, `Infinity` to keep).
+- The countdown pauses on hover, on focus and while the tab is hidden; Escape closes the newest unless a dialog is open or the key was already handled.
+- Text goes through `textContent` only; action links accept `http(s)` and relative URLs, anything else is refused. No inline styles, so `style-src 'self'` holds.
+- One polite and one assertive live region read each message once; reduced motion drops the spring and the canvas effects.
+- `effect` on a toast, or `effects` in a theme, fire any registered effect through `sfx.emit`; sounds come from the effect (`fx.tone`) and stay off until `sfx.sound(true)`.
+
+Demo: `demo/toasts/`.
 
 **Live demo: https://stanzino-fx.vercel.app/demo/**
 

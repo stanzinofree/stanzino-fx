@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Toasts (`stanzino-fx-toast.js` + `stanzino-fx-toast.css`, MIT, optional): `sfx.toast(text, opts)` → `{ update, dismiss }`, tones ok/info/warn/error, persistent errors, safe action button or link, 0..1 progress, `sfx.toast.promise`, stack with hand-written spring physics (interruptible, no jumps), pause on hover/focus/hidden tab, Escape closes the newest, aria-live announcer, reduced motion, `max` cap, listeners and timers released when the stack empties. Themes: `sfx.toast.theme(name, { className, effects, spring, enter })`.
+- Memphis pack: `memphis` toast theme (`arrive` on show, `pop` on ok, `zigzag` on error, sticker tilt).
+- `skins/memphis.css`: toast stack, tone tokens `--skin-ok/info/warn/error/mark-ink`, action and close button.
 - `skins/memphis.css` (MIT): pure-CSS skin for native controls (buttons, range, checkbox, switch, radio, progress, tooltip, toast), scoped to `.sfx-skin-memphis` and wrapped in `:where()`. No engine change.
 
 ## 0.4.1 — 2026-11-28
